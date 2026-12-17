@@ -50,6 +50,9 @@ Scan options:
   --php-ini PATH         inspect an explicit php.ini (or .ini) path (repeatable; limit 32)
   --config-root DIR      bounded PHP binary + php.ini/conf.d inspection under DIR (repeatable; limit 8; no drive walk)
   --deep-root DIR        optional Deep Discovery: recursive PHP binary + php.ini search under DIR (repeatable; limit 8; off by default; never drive-wide)
+  --php-source-root DIR  optional bounded static PHP source analysis (repeatable; limit 8; off by default; no execution)
+  --exposure LEVEL       trusted operator exposure: external | internal | unknown (default unknown; never inferred from ports)
+  --remediation-policy P auto | 24h | 72h | off (default auto: external→24h, internal→72h, unknown→off)
   --repo DIR             authorized local repo (repeatable)
   --access-log FILE      local HTTP access log (repeatable; limit 32MiB)
   --waf-log FILE         offline WAF export (Cloudflare firewall_events JSONL; repeatable; limit 32MiB; max 8)
@@ -130,9 +133,10 @@ func run(args []string) int {
 	case "doctor":
 		fmt.Printf("PHP2Shell %s (%s/%s, build=%s)\nNo Python or PHP required. No external modules.\n", audit.Version, runtime.GOOS, runtime.GOARCH, audit.BuildFlavorLabel())
 		fmt.Println("Host metadata: best-effort; Linux dpkg/apk and /proc; macOS/Windows partial. RPM package DB: not inventoried.")
-		fmt.Println("Assessed CVEs (embedded): CVE-2026-109618, CVE-2026-109619; informational CVE-2026-115560.")
+		fmt.Println("Assessed CVEs (embedded): CVE-2026-109618/109619 + Dec 2026 criticals (151113/150630/151070/128988/150691); informational CVE-2026-115560; additional Dec advisories via version minima.")
 		fmt.Printf("Upstream fix thresholds (%s): %s\n", audit.AdvisoryDate, audit.OfficialFixThresholdsSummary())
 		fmt.Printf("Advisory rules last reviewed (UTC): %s — offline scanner, not a live vulnerability feed.\n", audit.AdvisoryRulesReviewedUTC)
+		fmt.Println("Configuration-condition assessment: observed prerequisites only — never proven exploitability; missing evidence is not safety.")
 		fmt.Println("Web-runtime patch attestation: NOT IMPLEMENTED. Vendor backports require separate verification.")
 		fmt.Println("Signed indicator packs: manually trusted Ed25519 key; no automatic internet access.")
 		fmt.Println("Default: offline, no code execution, HTML+CSV report pair, no automatic browser or upload.")
@@ -185,7 +189,9 @@ func runScan(args []string) int {
 	signedRules := fs.String("rules", "", "local Ed25519-signed bundle; requires previously trusted key")
 	investigateFrom := fs.String("investigate-from", "", "UTC investigation window start (RFC3339 or YYYY-MM-DD); default 2026-10-17 when investigating")
 	investigateTo := fs.String("investigate-to", "", "UTC investigation window end (RFC3339 or YYYY-MM-DD); default scan time")
-	var repos, logs, errorLogs, procTelemetry, wafLogs, phpInis, configRoots, deepRoots paths
+	exposure := fs.String("exposure", "unknown", "trusted operator exposure: external|internal|unknown (default unknown)")
+	remediationPolicy := fs.String("remediation-policy", "auto", "remediation policy: auto|24h|72h|off (default auto)")
+	var repos, logs, errorLogs, procTelemetry, wafLogs, phpInis, configRoots, deepRoots, phpSourceRoots paths
 	fs.Var(&repos, "repo", "authorized local repo; repeatable")
 	fs.Var(&logs, "access-log", "local HTTP access log; repeatable; limit 32MiB")
 	fs.Var(&errorLogs, "error-log", "local PHP/Apache error log for investigation; repeatable; limit 32MiB")
@@ -194,11 +200,24 @@ func runScan(args []string) int {
 	fs.Var(&phpInis, "php-ini", "inspect an explicit php.ini path; repeatable; limit 32; not version/runtime authority")
 	fs.Var(&configRoots, "config-root", "bounded PHP binary + php.ini/conf.d under DIR; repeatable; limit 8; no drive walk")
 	fs.Var(&deepRoots, "deep-root", "optional Deep Discovery under DIR; repeatable; limit 8; off by default; rejects UNC and volume roots")
+	fs.Var(&phpSourceRoots, "php-source-root", "optional bounded static PHP source analysis under DIR; repeatable; limit 8; off by default; no execution")
 	if err := fs.Parse(args); err != nil {
 		return audit.ExitFatal
 	}
 	if fs.NArg() != 0 {
-		fmt.Fprintln(os.Stderr, "ERROR: unexpected arguments; use --repo/--access-log/--error-log/--process-telemetry/--waf-log/--php-ini/--config-root/--deep-root")
+		fmt.Fprintln(os.Stderr, "ERROR: unexpected arguments; use --repo/--access-log/--error-log/--process-telemetry/--waf-log/--php-ini/--config-root/--deep-root/--php-source-root")
+		return audit.ExitFatal
+	}
+	switch strings.ToLower(strings.TrimSpace(*exposure)) {
+	case "external", "internal", "unknown", "":
+	default:
+		fmt.Fprintln(os.Stderr, "ERROR: --exposure must be external, internal, or unknown")
+		return audit.ExitFatal
+	}
+	switch strings.ToLower(strings.TrimSpace(*remediationPolicy)) {
+	case "auto", "24h", "72h", "off", "24", "72", "none", "":
+	default:
+		fmt.Fprintln(os.Stderr, "ERROR: --remediation-policy must be auto, 24h, 72h, or off")
 		return audit.ExitFatal
 	}
 	if (*runtimeVersion != "" || *runtimeSAPI != "" || *runtimeSource != "") && (*runtimeVersion == "" || *runtimeSAPI == "" || *runtimeSource == "") {
@@ -249,6 +268,10 @@ func runScan(args []string) int {
 	}
 	if len(deepRoots) > 8 {
 		fmt.Fprintln(os.Stderr, "ERROR: limit is 8 --deep-root directories per scan")
+		return audit.ExitFatal
+	}
+	if len(phpSourceRoots) > 8 {
+		fmt.Fprintln(os.Stderr, "ERROR: limit is 8 --php-source-root directories per scan")
 		return audit.ExitFatal
 	}
 	for _, dr := range deepRoots {
@@ -351,11 +374,14 @@ func runScan(args []string) int {
 	if !checkTimeout() {
 		con.Phase("Host and PHP inventory")
 		audit.ScanHost(r, audit.HostScanOptions{
-			Webroot:     *webroot,
-			Docker:      *docker,
-			PHPIniPaths: phpInis,
-			ConfigRoots: configRoots,
-			DeepRoots:   deepRoots,
+			Webroot:           *webroot,
+			Docker:            *docker,
+			PHPIniPaths:       phpInis,
+			ConfigRoots:       configRoots,
+			DeepRoots:         deepRoots,
+			PHPSourceRoots:    phpSourceRoots,
+			Exposure:          *exposure,
+			RemediationPolicy: *remediationPolicy,
 		})
 		if *runtimeVersion != "" {
 			r.AddEvidence(audit.Evidence{Type: "operator_reported_web_runtime", Name: *runtimeSAPI, Version: *runtimeVersion, Source: "operator-supplied serving runtime statement: " + *runtimeSource, Interpretation: "UNVERIFIED_OPERATOR_ASSERTION_NO_ACTIVE_RUNTIME_ATTESTATION"})

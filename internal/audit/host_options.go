@@ -13,6 +13,12 @@ type HostScanOptions struct {
 	// DeepRoots are directories from --deep-root (repeatable, off by default): recursive
 	// bounded discovery of PHP binaries and php.ini-like files under authorized roots only.
 	DeepRoots []string
+	// PHPSourceRoots are directories --php-source-root directories for bounded static analysis.
+	PHPSourceRoots []string
+	// Exposure is trusted operator input: external | internal | unknown.
+	Exposure string
+	// RemediationPolicy is auto | 24h | 72h | off.
+	RemediationPolicy string
 }
 
 const (
