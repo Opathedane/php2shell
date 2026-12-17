@@ -10,7 +10,7 @@ PHP2Shell assesses **observed PHP inventory** against official upstream advisori
 **Dec 2026 critical condition CVEs:** CVE-2026-151113, CVE-2026-150630, CVE-2026-151070, CVE-2026-128988, CVE-2026-150691  
 **Additional advisory:** CVE-2026-115560 (informational; no fixed versions invented)
 
-Synthetic full HTML example (no customer data): [`assets/report-example-patch-assessment.html`](assets/report-example-patch-assessment.html) · preview PNG: [`assets/report-example-patch-assessment-v2.8.2.png`](assets/report-example-patch-assessment-v2.8.2.png). Additional fixtures: [`testdata/examples/v2.7.2-qa/`](../testdata/examples/v2.7.2-qa/).
+Synthetic full HTML example (no customer data): [`assets/report-example-patch-assessment.html`](assets/report-example-patch-assessment.html) · preview PNG: [`assets/report-example-patch-assessment-v3.0.0.png`](assets/report-example-patch-assessment-v3.0.0.png). Additional fixtures: [`testdata/examples/v2.7.2-qa/`](../testdata/examples/v2.7.2-qa/).
 
 **nginx / PHP-FPM (v2.8.0):** configuration evidence may appear under technical / coverage sections. Correlation of `fastcgi_pass` with a local FPM `listen` is **never** proof of the active HTTP-serving PHP runtime or its patch state. See [SUPPORTED-COVERAGE.md](SUPPORTED-COVERAGE.md).
 

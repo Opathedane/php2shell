@@ -94,7 +94,7 @@ Ordinary admin activity (e.g. `explorer.exe` → `cmd.exe`) and application-spec
 
 ## Fleet CSV
 
-Writers emit **`php2shell-fleet-csv/v3`** with independent IR columns. Rollup accepts **v1–v3**.
+Writers emit **`php2shell-fleet-csv/v4`** (IR columns from v3 plus condition/exposure columns). Rollup accepts **v1–v4**.
 
 ## Webroot filesystem investigation
 

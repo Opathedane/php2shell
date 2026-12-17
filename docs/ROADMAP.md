@@ -68,7 +68,7 @@ Read-only RPM DB inventory (no `rpm`/`dnf` subprocess) with careful NEVRA handli
 
 Richer binding across FPM / reverse-proxy layouts **without** claiming active-SAPI attestation from configuration alone. Homebrew / custom-prefix expansion remains a separate, bounded design problem.
 
-### Detection / investigation (deferred — not in v2.8.2)
+### Detection / investigation (deferred — not in v3.0.0)
 
 Candidates for a **future maintenance decision only** (source-integrity and false-positive review required before any adoption):
 
