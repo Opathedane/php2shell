@@ -20,7 +20,7 @@ import (
 var phpBin = regexp.MustCompile(`(?i)^(?:php(?:-cgi|-fpm)?[0-9]*(?:\.[0-9]+)?|php[0-9]+(?:\.[0-9]+)?(?:-fpm|-cgi)|lsphp[0-9]*)(?:\.exe)?$`)
 var pkgPHP = regexp.MustCompile(`(?i)^(?:php[0-9.]*(?:-(?:cli|fpm|cgi|common|apache2|mysql|opcache))?|libapache2-mod-php[0-9.]*|php[0-9]{2}(?:-(?:cli|fpm|cgi|apache2|common))?|ea-php[0-9]+(?:-php(?:-fpm|-cgi|-cli)?)?|lsphp[0-9]+(?:-common)?)$`)
 var versionNumber = regexp.MustCompile(`\d+\.\d+(?:\.\d+)?`)
-var iniSetting = regexp.MustCompile(`(?i)^\s*(session\.upload_progress\.enabled|session\.serialize_handler|expose_php|memory_limit|post_max_size|upload_max_filesize|fatal_error_backtraces)\s*=\s*([^\r\n;#]+)`)
+var iniSetting = regexp.MustCompile(`(?i)^\s*(session\.upload_progress\.enabled|session\.serialize_handler|expose_php|memory_limit|post_max_size|upload_max_filesize|fatal_error_backtraces|opcache\.jit|opcache\.jit_buffer_size|mysqli\.default_charset|default_charset)\s*=\s*([^\r\n;#]+)`)
 
 func ScanHost(r *Report, opts HostScanOptions) {
 	deepOutcomes := scanBinaries(r, opts)
@@ -33,6 +33,8 @@ func ScanHost(r *Report, opts HostScanOptions) {
 	CorrelateNginxFPMBackends(r)
 	scanWindowsSpecific(r)
 	scanConfigs(r, opts, deepOutcomes)
+	scanSystemLocale(r)
+	scanPHPSourceRoots(r, opts.PHPSourceRoots)
 	if opts.Webroot != "" {
 		scanWebRoot(r, opts.Webroot)
 	} else {
@@ -42,6 +44,12 @@ func ScanHost(r *Report, opts HostScanOptions) {
 		scanDocker(r)
 	} else {
 		r.AddCheck("docker", "NOT_REQUESTED", "Supply --docker for local privileged Docker socket metadata only; no docker exec")
+	}
+	if opts.Exposure != "" {
+		r.OperatorExposure = opts.Exposure
+	}
+	if opts.RemediationPolicy != "" {
+		r.RemediationPolicy = opts.RemediationPolicy
 	}
 	r.AddCheck("active_http_sapi_verification", "NOT_IMPLEMENTED", "Package/process/path observations cannot verify the PHP runtime actually serving HTTP traffic")
 	r.AddCheck("php2shell_specific_compromise_detection", "NOT_VERIFIED", "No validated CVE-specific indicator pack is provided. Generic signed IOC matching cannot prove exploitation or exclude compromise")
