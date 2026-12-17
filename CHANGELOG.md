@@ -1,6 +1,6 @@
-## Unreleased
+## Unreleased (toward v3.0.0)
 
-### v3.0.0 (unreleased — do not tag yet)
+### Highlights
 
 - Feature: Data-driven advisory registry; Dec 17 2026 upstream minima **8.2.37 / 8.3.38 / 8.4.29 / 8.5.14 / 8.6.1** (Oct CVE IDs preserved; Oct thresholds superseded for comparison).
 - Feature: Configuration-condition engine for CVE-2026-151113 / 150630 / 151070 / 128988 / 150691 with separated version / config / exposure / remediation axes (never EXPLOITABLE/SAFE).
