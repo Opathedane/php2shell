@@ -15,7 +15,9 @@ func TestWriteReadmeExampleAsset(t *testing.T) {
 		t.Skip("set PHP2SHELL_WRITE_README_ASSET=1 to regenerate README example HTML")
 	}
 	r := NewReport("old-php", "linux", "amd64")
-	r.GeneratedUTC = time.Date(2026, 10, 27, 12, 0, 0, 0, time.UTC)
+	r.GeneratedUTC = time.Date(2026, 12, 17, 12, 0, 0, 0, time.UTC)
+	r.OperatorExposure = "unknown"
+	r.RemediationPolicy = "auto"
 	r.AddCheck("packages", "PARTIAL", "ok")
 	r.AddCheck("binary_paths", "PARTIAL", "Found 1 PHP-like binary paths across 1 install director(ies) (1 with verified static version markers, 0 path-inferred, 0 without comparable version); path-inferred versions are not binary-verified and are not proof of the HTTP-serving runtime; no binaries executed")
 	r.AddCheck("processes", "PARTIAL", "ok")

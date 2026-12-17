@@ -79,9 +79,9 @@ Open the newest `php2shell-*.html` in a browser. Start with **Patch assessment**
 
 **Example report (synthetic):** open the [full interactive HTML](docs/assets/report-example-patch-assessment.html) (or click the preview).
 
-[![PHP2Shell HTML report example — Scanner 2.8.2 (synthetic lab host old-php)](docs/assets/report-example-patch-assessment-v2.8.2.png)](docs/assets/report-example-patch-assessment.html)
+[![PHP2Shell HTML report example — Scanner 3.0.0 (synthetic lab host old-php)](docs/assets/report-example-patch-assessment-v3.0.0.png)](docs/assets/report-example-patch-assessment.html)
 
-*Synthetic lab data only (host label `old-php`), not a customer report. Full-page preview of the local HTML report from PHP2Shell **v2.8.2**; click the image to open the HTML file.*
+*Synthetic lab data only (host label `old-php`), not a customer report. Full-page preview of the local HTML report from PHP2Shell **v3.0.0**; click the image to open the HTML file.*
 
 **Automation:** add `--quiet` so progress is suppressed; errors and the status line still go to stderr, and `.status.json` remains machine-readable.
 
@@ -105,20 +105,22 @@ Exit **0 is not a security clearance.** Details: [EXIT-CODES-AND-DEPLOYMENT.md](
 
 ---
 
-## Coverage at a glance (v2.8.2)
+## Coverage at a glance (v3.0.0)
 
 **Does**
 
 - Discover PHP via packages (dpkg/apk), PATH / well-known binaries, IIS/Apache hints, optional `--config-root` / `--deep-root`
-- Discover **nginx / PHP-FPM configuration** on well-known Unix paths (local / remote / ambiguous FastCGI classification)
-- Infer versions from install-path segments (`X.Y.Z` and WampServer-style `phpX.Y.Z`) as **path-inferred / MEDIUM** when binary markers are absent — not verified metadata and not active-runtime proof
-- Assess observed versions against upstream thresholds; optional IR when you supply logs / telemetry / webroot / WAF exports
-- Write HTML + CSV + status JSON locally
+- Discover **nginx / PHP-FPM** and deeper **Apache** configuration (ErrorDocument / SSI / bounded `.htaccess`)
+- Assess observed versions against **17 Dec 2026** upstream minima (`8.2.37`–`8.6.1`); preserve Oct CVE IDs
+- Emit **configuration-condition** findings for selected Dec 2026 critical CVEs (never EXPLOITABLE/SAFE)
+- Optional `--exposure` / `--remediation-policy` / `--php-source-root`; optional IR when you supply logs / telemetry / webroot / WAF exports
+- Write HTML + CSV (**v4**) + status JSON locally
 
 **Does not**
 
 - Prove complete PHP discovery on every host layout
-- Attest the **active HTTP-serving** PHP runtime or its patch state — including when nginx/FPM configs **correlate** or path versions are inferred (configuration/path ≠ verified runtime)
+- Attest the **active HTTP-serving** PHP runtime or its patch state — including when nginx/FPM/Apache configs **correlate** or path versions are inferred (configuration/path ≠ verified runtime)
+- Claim exploitability from observed conditions; missing evidence is not safety
 - Inventory RPM databases or expand Homebrew / custom prefixes in this release
 - Declare the host clean, safe, or uncompromised
 
@@ -137,7 +139,7 @@ Authoritative coverage contract: [docs/SUPPORTED-COVERAGE.md](docs/SUPPORTED-COV
 | Advanced usage | [docs/ADVANCED-USAGE.md](docs/ADVANCED-USAGE.md) |
 | Enterprise (Intune / GPO / collection) | [docs/deployment/](docs/deployment/) |
 | Security / disclosure | [SECURITY.md](SECURITY.md) |
-| Release notes | [docs/RELEASE-NOTES.md](docs/RELEASE-NOTES.md) · [v2.8.2](docs/releases/v2.8.2.md) |
+| Release notes | [docs/RELEASE-NOTES.md](docs/RELEASE-NOTES.md) · [v3.0.0](docs/releases/v3.0.0.md) |
 | Roadmap | [docs/ROADMAP.md](docs/ROADMAP.md) |
 
 ---

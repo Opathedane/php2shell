@@ -65,7 +65,7 @@ Issue templates already exist under `.github/ISSUE_TEMPLATE/`.
 - Tag `vX.Y.Z` only on verified `main`  
 - `scripts/check-release-docs.sh --for-tag`  
 - Never overwrite existing release assets  
-- Latest public remains **v2.8.0** until a future GO  
+- Latest public is **v3.0.0** (17 Dec 2026); further GO decisions are per new intelligence / defects / demand  
 
 ## Related proposals (separate approval)
 

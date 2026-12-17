@@ -1,6 +1,15 @@
 # Release checklist
 
-Do not overwrite assets for an existing tag (`v2.3.0`–`v2.7.1`, …). Ship fixes under a new tag only.
+Do not overwrite assets for an existing tag (`v2.3.0`–`v3.0.0`, …). Ship fixes under a new tag only.
+
+## v3.0.0 published (17 December 2026)
+
+- [x] Embedded `Version` = `3.0.0`
+- [x] Finalize `docs/releases/v3.0.0.md` (Published; no draft language)
+- [x] README / CHANGELOG / coverage / CSV / patch-guidance docs flipped to latest public **v3.0.0**
+- [x] `scripts/check-release-docs.sh --for-tag v3.0.0`
+- [x] GitHub Release `v3.0.0` via release workflow
+- [ ] Real-host field validation of Dec 2026 condition assessors (synthetic lab PASS; live hosts follow-up)
 
 ## v2.7.1 publish prep
 
