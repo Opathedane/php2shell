@@ -139,7 +139,7 @@ func TestFocusedNextStepsMentionVersions(t *testing.T) {
 	EvaluatePatchPosture(r)
 	steps := BuildFocusedNextSteps(r)
 	joined := strings.Join(steps, " ")
-	if !strings.Contains(joined, "8.3.24") || !strings.Contains(joined, "8.3.36") {
+	if !strings.Contains(joined, "8.3.24") || !strings.Contains(joined, "8.3.38") {
 		t.Fatal(joined)
 	}
 	if !strings.Contains(joined, "serves HTTP") {

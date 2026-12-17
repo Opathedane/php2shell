@@ -151,30 +151,30 @@ func TestCVE115560DoesNotChangePrimaryPatchThresholds(t *testing.T) {
 	dir := t.TempDir()
 	ini := writeIni(t, dir, "php.ini", "session.serialize_handler = php_binary\nsession.upload_progress.enabled = On\n")
 	r := NewReport("t", "linux", "amd64")
-	r.AddEvidence(Evidence{Type: "binary_static_version", Name: "php", Version: "8.4.27", Source: "t", Location: "/usr/bin/php", Interpretation: "x"})
+	r.AddEvidence(Evidence{Type: "binary_static_version", Name: "php", Version: "8.4.29", Source: "t", Location: "/usr/bin/php", Interpretation: "x"})
 	scanConfigs(r, HostScanOptions{PHPIniPaths: []string{ini}}, nil)
 	EvaluatePatchPosture(r)
 	if r.VulnerabilityStatus == "" {
 		t.Fatal("missing vulnerability status")
 	}
-	// 8.4.27 is at upstream fix for 109618/109619 — must not become BELOW due to 115560
+	// 8.4.29 is at Dec 17 upstream fix — must not become BELOW due to 115560
 	for _, p := range r.PatchAssessments {
-		if p.ObservedVersion == "8.4.27" && p.Status == "BELOW_UPSTREAM_FIX" {
+		if p.ObservedVersion == "8.4.29" && p.Status == "BELOW_UPSTREAM_FIX" {
 			t.Fatalf("115560 must not invent below-fix for primary CVEs: %+v", p)
 		}
-		if p.MinimumFixed != "" && p.MinimumFixed != "8.4.27" && strings.Contains(p.Component, "115560") {
+		if p.MinimumFixed != "" && p.MinimumFixed != "8.4.29" && strings.Contains(p.Component, "115560") {
 			t.Fatal("no invented fixed version for 115560 on primary assessments")
 		}
 	}
 	if find115560(r).Status != "MANUAL_VERIFICATION_REQUIRED" {
 		t.Fatal(find115560(r).Status)
 	}
-	d := CheckPHPVersion("8.4.27")
-	if d.Status != "AT_OR_ABOVE_UPSTREAM_FIX" || d.MinimumFixed != "8.4.27" {
+	d := CheckPHPVersion("8.4.29")
+	if d.Status != "AT_OR_ABOVE_UPSTREAM_FIX" || d.MinimumFixed != "8.4.29" {
 		t.Fatalf("primary thresholds changed: %+v", d)
 	}
-	d82 := CheckPHPVersion("8.2.35")
-	if d82.MinimumFixed != "8.2.35" {
+	d82 := CheckPHPVersion("8.2.37")
+	if d82.MinimumFixed != "8.2.37" {
 		t.Fatal(d82)
 	}
 }

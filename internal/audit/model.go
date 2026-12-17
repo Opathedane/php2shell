@@ -6,7 +6,7 @@ import (
 )
 
 const Schema = "php2shell-assessment/v1"
-const Version = "2.8.2"
+const Version = "3.0.0"
 
 type Evidence struct {
 	Type           string `json:"type"`
@@ -114,8 +114,15 @@ type Report struct {
 	PatchAssessments          []PatchAssessment    `json:"patch_assessments"`
 	// AdditionalAdvisories holds conservative config-based reviews (e.g. CVE-2026-115560)
 	// that must not invent fixed versions or override primary patch assessments.
-	AdditionalAdvisories  []AdditionalAdvisory           `json:"additional_advisories,omitempty"`
-	Coverage              []Check                        `json:"coverage"`
+	AdditionalAdvisories []AdditionalAdvisory `json:"additional_advisories,omitempty"`
+	// ConditionFindings holds Dec 2026+ CVE-specific configuration condition reviews.
+	// Observed conditions are not proof of exploitability; missing evidence is not safety.
+	ConditionFindings []ConditionFinding `json:"condition_findings,omitempty"`
+	// OperatorExposure is trusted operator input: external | internal | unknown.
+	OperatorExposure string `json:"operator_exposure,omitempty"`
+	// RemediationPolicy is auto | 24h | 72h | off.
+	RemediationPolicy string `json:"remediation_policy,omitempty"`
+	Coverage          []Check `json:"coverage"`
 	Repositories          []RepoCoverage                 `json:"repositories,omitempty"`
 	Logs                  []LogCoverage                  `json:"logs,omitempty"`
 	ErrorLogs             []ErrorLogCoverage             `json:"error_logs,omitempty"`
@@ -139,8 +146,10 @@ func NewReport(host, osname, arch string) *Report {
 	return &Report{
 		Schema: Schema, ToolVersion: Version, GeneratedUTC: time.Now().UTC(),
 		Hostname: host, OS: osname, Architecture: arch,
-		CVEs:                []string{"CVE-2026-109618", "CVE-2026-109619"},
+		CVEs:                PrimaryReportCVEs(),
 		VulnerabilityStatus: "NOT_VERIFIED", CompromiseStatus: "NOT_ASSESSED",
+		OperatorExposure:    "unknown",
+		RemediationPolicy:   "auto",
 		ExploitationAttemptStatus: "NOT_ASSESSED",
 		PossibleCompromiseStatus:  "NOT_ASSESSED",
 		InvestigationCoverage:     "NOT_REQUESTED",

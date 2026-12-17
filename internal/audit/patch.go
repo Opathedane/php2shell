@@ -7,22 +7,15 @@ import (
 	"strings"
 )
 
-// These thresholds originate from the PHP security advisory dated 2026-10-21.
-// A package-version comparison is NOT verification of a running HTTP SAPI and
-// it cannot rule out distribution-maintained source backports.
-const AdvisoryURL = "https://www.php.net/archive/2026.php#2026-10-21-1"
-const AdvisoryDate = "2026-10-21"
+// Version comparison uses CurrentOfficialFixes() from the advisory registry
+// (17 Dec 2026 minima supersede 21 Oct 2026). A package-version comparison is
+// NOT verification of a running HTTP SAPI and cannot rule out vendor backports.
 
-var officialFixes = map[string]int{"8.2": 35, "8.3": 36, "8.4": 27, "8.5": 12}
 var cleanPHPVersion = regexp.MustCompile(`(?i)^\s*(\d+)\.(\d+)(?:\.(\d+))?(?:[-+][a-z0-9._+:-]+)?\s*$`)
 var preRelease = regexp.MustCompile(`(?i)(?:rc\d*|alpha\d*|beta\d*|dev|snapshot)`)
 
 // gluedPrerelease normalizes 8.6.0RC4 / 8.4.27alpha1 (no separator) before comparison.
 var gluedPrerelease = regexp.MustCompile(`(?i)^(\d+\.\d+\.\d+)(rc|alpha|beta)(\d*)$`)
-
-// AdvisoryRulesReviewedUTC is when embedded CVE thresholds / 115560 guidance were last checked
-// against php.net (offline scanner; not a live feed).
-const AdvisoryRulesReviewedUTC = "2026-10-24"
 
 type PatchAssessment struct {
 	Component       string `json:"component"`
@@ -66,6 +59,7 @@ func CheckPHPVersion(input string) VersionDecision {
 		return VersionDecision{"PRERELEASE_NOT_APPROVED", "", "REVIEW", "Do not use a prerelease build in production; install a supported patched stable release. PHP release candidates that include security fixes are still not approved production builds.", "Release candidates and pre-releases are not approved by this advisory comparison."}
 	}
 	branch := fmt.Sprintf("%d.%d", major, minor)
+	officialFixes := CurrentOfficialFixes()
 	if min, ok := officialFixes[branch]; ok {
 		target := fmt.Sprintf("%s.%d", branch, min)
 		if patch < min {
@@ -76,7 +70,7 @@ func CheckPHPVersion(input string) VersionDecision {
 	if major < 8 || (major == 8 && minor <= 1) {
 		return VersionDecision{"LEGACY_VENDOR_VERIFICATION_REQUIRED", "", "CRITICAL", "Upgrade the web-serving PHP runtime to a currently supported fixed branch. If using a supported LTS vendor or official minimal source backport, obtain and verify exact patch evidence; do not assume a PHP 8.1-or-earlier build is fixed.", "Upstream PHP 8.1 and earlier receive no normal security releases. Backports are separate and must be evidenced."}
 	}
-	return VersionDecision{"BRANCH_NOT_COVERED", "", "REVIEW", "Verify this PHP branch against its own official security advisory and stable release status; do not assume it is protected.", "Not one of the supported stable branches listed in the 2026-10-21 advisory."}
+	return VersionDecision{"BRANCH_NOT_COVERED", "", "REVIEW", "Verify this PHP branch against its own official security advisory and stable release status; do not assume it is protected.", "Not one of the supported stable branches listed in the " + PrimaryAdvisoryDate + " advisory."}
 }
 
 // EvaluatePatchPosture classifies observations without upgrading the claim from
@@ -175,13 +169,13 @@ func EvaluatePatchPosture(r *Report) {
 		if observed == 0 || r.VulnerabilityStatus == "INDETERMINATE_REVIEW_REQUIRED" {
 			r.AddAction("Inventory the exact active PHP patch versions for all production web handlers; static package, binary-name and repository observations may miss deployments.")
 		}
-		r.AddAction("Immediately prioritize internet-reachable mod_php and other web-facing PHP (FPM, CGI, FrankenPHP, LiteSpeed). Determine network reachability separately; this is NOT an external exposure scan.")
-		r.AddAction("Apply upstream PHP 8.5.12 / 8.4.27 / 8.3.36 / 8.2.35 or your vendor's verified equivalent patches. Restart/recycle all PHP workers, pools and services; re-scan and verify the active web-serving SAPI and container images.")
+		r.AddAction("Immediately prioritize internet-reachable mod_php and other web-facing PHP (FPM, CGI, FrankenPHP, LiteSpeed). Determine network reachability separately; this is NOT an external exposure scan — supply --exposure when known.")
+		r.AddAction("Apply upstream PHP " + OfficialFixThresholdsSummary() + " or your vendor's verified equivalent patches. Restart/recycle all PHP workers, pools and services; re-scan and verify the active web-serving SAPI and container images.")
 		r.AddAction("If patching must be delayed: consider administratively enforced memory_limit=-1, conservative post_max_size and edge request bounds for CVE-2026-109618; these are incomplete risk reductions and have availability tradeoffs.")
-		r.AddAction("For CVE-2026-109619, administratively disable session.upload_progress.enabled and restart all workers; on PHP 8.5, consider fatal_error_backtraces=0 until patched. Neither measure covers every attack path.")
+		r.AddAction("For CVE-2026-109619, administratively disable session.upload_progress.enabled and restart all workers; on PHP 8.5+, consider fatal_error_backtraces=0 until patched. Neither measure covers every attack path.")
 		r.AddAction("Confirm WAF/origin access cannot be bypassed and document time-bounded restrictions if a patch cannot be deployed immediately.")
 		r.AddAction("Preserve and review access/error logs and EDR telemetry from before patching; patched servers may already have been compromised. A clean IOC result does not rule out compromise.")
-		r.AddAction("See official advisories: https://www.php.net/ and https://github.com/php/php-src/security/advisories/GHSA-w8hw-w9fx-j79w and https://github.com/php/php-src/security/advisories/GHSA-6wmf-4rv5-p3rp")
+		r.AddAction("See official advisories: https://www.php.net/archive/2026.php#2026-12-17-1 and October 2026 GHSA-w8hw-w9fx-j79w / GHSA-6wmf-4rv5-p3rp")
 	}
 	installs := map[string]struct{}{}
 	for _, a := range r.PatchAssessments {
@@ -189,7 +183,7 @@ func EvaluatePatchPosture(r *Report) {
 			installs[a.InstallKey] = struct{}{}
 		}
 	}
-	r.AddCheck("official_php2shell_version_rules", "APPLIED", fmt.Sprintf("Upstream fixes: 8.2.35, 8.3.36, 8.4.27, 8.5.12. Compared %d evidence records across %d correlated install groups; NOT vendor backport or active HTTP runtime verification", observed, len(installs)))
+	r.AddCheck("official_php2shell_version_rules", "APPLIED", fmt.Sprintf("Upstream fixes: %s. Compared %d evidence records across %d correlated install groups; NOT vendor backport or active HTTP runtime verification", OfficialFixThresholdsList(), observed, len(installs)))
 	if r.VulnerabilityStatus == "INSTALL_EVIDENCE_VERSION_CONFLICT_REVIEW_REQUIRED" {
 		r.AddAction("Conflicting PHP version evidence was observed for the same correlated installation. Reconcile package metadata, binary paths, and deployment records before assigning patch status.")
 	}
@@ -198,4 +192,6 @@ func EvaluatePatchPosture(r *Report) {
 	}
 	// Secondary informational advisory (CVE-2026-115560) — config observation only; no invented fixed versions.
 	EvaluateSessionUploadProgressAdvisory(r)
+	// December 2026 configuration-condition assessment (never claims proven exploitability).
+	EvaluateConditionFindings(r)
 }

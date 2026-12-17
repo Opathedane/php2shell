@@ -138,7 +138,7 @@ func TestMultiVersionWindowsPATHIISAndConfigRoot(t *testing.T) {
 		}
 		groupVers[g.Version] = g.MinimumFixed
 	}
-	if groupVers["8.4.24"] != "8.4.27" || groupVers["8.3.24"] != "8.3.36" || groupVers["8.2.34"] != "8.2.35" {
+	if groupVers["8.4.24"] != "8.4.29" || groupVers["8.3.24"] != "8.3.38" || groupVers["8.2.34"] != "8.2.37" {
 		t.Fatalf("independent thresholds missing: %+v", groupVers)
 	}
 
@@ -159,7 +159,7 @@ func TestMultiVersionWindowsPATHIISAndConfigRoot(t *testing.T) {
 			t.Fatalf("HTML missing version %s", ver)
 		}
 	}
-	if !strings.Contains(html, "8.4.27") || !strings.Contains(html, "8.3.36") || !strings.Contains(html, "8.2.35") {
+	if !strings.Contains(html, "8.4.29") || !strings.Contains(html, "8.3.38") || !strings.Contains(html, "8.2.37") {
 		t.Fatal("HTML missing per-branch upstream thresholds")
 	}
 

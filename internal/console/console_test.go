@@ -142,11 +142,11 @@ func TestSummaryUsesGroupInstallationsAndHumanInvestigation(t *testing.T) {
 	r.PatchAssessments = []audit.PatchAssessment{
 		{
 			InstallKey: "install:binary:/usr/bin/php8.2", ObservedVersion: "8.2.28",
-			Status: "BELOW_UPSTREAM_FIX", Priority: "CRITICAL", RequiredAction: "Update PHP 8.2 toward 8.2.35",
+			Status: "BELOW_UPSTREAM_FIX", Priority: "CRITICAL", RequiredAction: "Update PHP 8.2 toward 8.2.37",
 			EvidenceType: "binary_static_version", Location: "/usr/bin/php8.2",
 		},
 		{
-			InstallKey: "install:binary:/usr/bin/php8.4", ObservedVersion: "8.4.27",
+			InstallKey: "install:binary:/usr/bin/php8.4", ObservedVersion: "8.4.29",
 			Status: "AT_OR_ABOVE_UPSTREAM_FIX", Priority: "VERIFY",
 			EvidenceType: "binary_static_version", Location: "/usr/bin/php8.4",
 		},
@@ -161,7 +161,7 @@ func TestSummaryUsesGroupInstallationsAndHumanInvestigation(t *testing.T) {
 	if !strings.Contains(s, "Installation review:") {
 		t.Fatal(s)
 	}
-	if !strings.Contains(s, "PHP 8.2.28") || !strings.Contains(s, "PHP 8.4.27") {
+	if !strings.Contains(s, "PHP 8.2.28") || !strings.Contains(s, "PHP 8.4.29") {
 		t.Fatalf("must list independent installations: %s", s)
 	}
 	if !strings.Contains(s, "Overall priority:") || !strings.Contains(s, "Recommended next:") {

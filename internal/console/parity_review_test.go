@@ -97,7 +97,7 @@ func TestCLIHTMLParityMixedInstalls(t *testing.T) {
 	r.AddCheck("binary_paths", "OK", "ok")
 	r.AddCheck("processes", "PARTIAL", "ok")
 	r.AddEvidence(audit.Evidence{Type: "binary_static_version", Name: "php", Version: "8.2.34", Source: "static", Location: "/usr/bin/php8.2"})
-	r.AddEvidence(audit.Evidence{Type: "binary_static_version", Name: "php-fpm", Version: "8.4.27", Source: "static", Location: "/usr/sbin/php-fpm8.4"})
+	r.AddEvidence(audit.Evidence{Type: "binary_static_version", Name: "php-fpm", Version: "8.4.29", Source: "static", Location: "/usr/sbin/php-fpm8.4"})
 	assertCLIHTMLParity(t, r)
 	html := string(audit.EncodeHTML(r))
 	if r.VulnerabilityStatus == "MULTIPLE_RUNTIMES_MIXED_PATCH_LEVELS_REVIEW_REQUIRED" {
@@ -106,7 +106,7 @@ func TestCLIHTMLParityMixedInstalls(t *testing.T) {
 		}
 	}
 	cli := captureSummary(t, r)
-	if !strings.Contains(cli, "PHP 8.2.34") || !strings.Contains(cli, "PHP 8.4.27") {
+	if !strings.Contains(cli, "PHP 8.2.34") || !strings.Contains(cli, "PHP 8.4.29") {
 		t.Fatalf("CLI must list both installs:\n%s", cli)
 	}
 }

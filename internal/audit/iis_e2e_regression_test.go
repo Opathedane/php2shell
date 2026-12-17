@@ -131,7 +131,7 @@ func TestE2EIISSomewebsiteEDrivePHP8424Pipeline(t *testing.T) {
 	}
 
 	groups := GroupInstallations(r)
-	if len(groups) < 1 || groups[0].Version != "8.4.24" || groups[0].MinimumFixed != "8.4.27" {
+	if len(groups) < 1 || groups[0].Version != "8.4.24" || groups[0].MinimumFixed != "8.4.29" {
 		t.Fatalf("groups %+v", groups)
 	}
 	sawRelatedHandler, sawRelatedSite := false, false
@@ -151,7 +151,7 @@ func TestE2EIISSomewebsiteEDrivePHP8424Pipeline(t *testing.T) {
 	}
 
 	html := string(EncodeHTML(r))
-	for _, want := range []string{"8.4.24", "8.4.27", "Update review required", "somewebsite", "handler_args=redacted"} {
+	for _, want := range []string{"8.4.24", "8.4.29", "Update review required", "somewebsite", "handler_args=redacted"} {
 		if !strings.Contains(html, want) {
 			t.Fatalf("HTML missing %q", want)
 		}
@@ -168,7 +168,7 @@ func TestE2EIISSomewebsiteEDrivePHP8424Pipeline(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(rows) < 1 || rows[0].PHPVersion != "8.4.24" || rows[0].UpstreamMinimumFixed != "8.4.27" {
+	if len(rows) < 1 || rows[0].PHPVersion != "8.4.24" || rows[0].UpstreamMinimumFixed != "8.4.29" {
 		t.Fatalf("%+v", rows)
 	}
 	if rows[0].ActiveHTTPRuntimeStatus == "" || rows[0].ActiveHTTPRuntimeStatus == "VERIFIED" {

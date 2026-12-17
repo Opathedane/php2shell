@@ -32,7 +32,7 @@ func TestUrgentPatchAndIOCMatchRetainUncertainty(t *testing.T) {
 	if r.Summary.PatchReview != "URGENT_PATCH_OR_VENDOR_BACKPORT_REVIEW" || r.Summary.CompromiseReview != "IOC_MATCHES_INVESTIGATE" {
 		t.Fatal(r.Summary)
 	}
-	if !strings.Contains(string(EncodeHTML(r)), "8.4.27") {
+	if !strings.Contains(string(EncodeHTML(r)), "8.4.29") {
 		t.Fatal("fix missing")
 	}
 }

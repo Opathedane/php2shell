@@ -4,8 +4,8 @@ import "testing"
 
 func TestCorrelatedPackageAndBinarySameInstall(t *testing.T) {
 	r := NewReport("host", "linux", "amd64")
-	r.AddEvidence(Evidence{Type: "installed_package", Name: "php8.4-fpm", Version: "8.4.27", Source: "dpkg", Location: "/var/lib/dpkg/status"})
-	r.AddEvidence(Evidence{Type: "binary_static_version", Name: "php-fpm8.4", Version: "8.4.27", Source: "test", Location: "/usr/sbin/php-fpm8.4"})
+	r.AddEvidence(Evidence{Type: "installed_package", Name: "php8.4-fpm", Version: "8.4.29", Source: "dpkg", Location: "/var/lib/dpkg/status"})
+	r.AddEvidence(Evidence{Type: "binary_static_version", Name: "php-fpm8.4", Version: "8.4.29", Source: "test", Location: "/usr/sbin/php-fpm8.4"})
 	EvaluatePatchPosture(r)
 	if r.VulnerabilityStatus == "MULTIPLE_RUNTIMES_MIXED_PATCH_LEVELS_REVIEW_REQUIRED" {
 		t.Fatal("correlated install should not appear as mixed runtimes")
@@ -24,7 +24,7 @@ func TestCorrelatedPackageAndBinarySameInstall(t *testing.T) {
 func TestConflictingVersionsSameInstall(t *testing.T) {
 	r := NewReport("host", "linux", "amd64")
 	r.AddEvidence(Evidence{Type: "installed_package", Name: "php8.4-fpm", Version: "8.4.26", Source: "dpkg", Location: "/var/lib/dpkg/status"})
-	r.AddEvidence(Evidence{Type: "binary_static_version", Name: "php-fpm8.4", Version: "8.4.27", Source: "test", Location: "/usr/sbin/php-fpm8.4"})
+	r.AddEvidence(Evidence{Type: "binary_static_version", Name: "php-fpm8.4", Version: "8.4.29", Source: "test", Location: "/usr/sbin/php-fpm8.4"})
 	EvaluatePatchPosture(r)
 	if r.VulnerabilityStatus != "INSTALL_EVIDENCE_VERSION_CONFLICT_REVIEW_REQUIRED" {
 		t.Fatalf("expected conflict, got %s", r.VulnerabilityStatus)
@@ -33,7 +33,7 @@ func TestConflictingVersionsSameInstall(t *testing.T) {
 
 func TestMixedDistinctInstalls(t *testing.T) {
 	r := NewReport("host", "linux", "amd64")
-	r.AddEvidence(Evidence{Type: "installed_package", Name: "php8.4-fpm", Version: "8.4.27", Source: "dpkg", Location: "/var/lib/dpkg/status"})
+	r.AddEvidence(Evidence{Type: "installed_package", Name: "php8.4-fpm", Version: "8.4.29", Source: "dpkg", Location: "/var/lib/dpkg/status"})
 	r.AddEvidence(Evidence{Type: "installed_package", Name: "php8.2-fpm", Version: "8.2.34", Source: "dpkg", Location: "/var/lib/dpkg/status"})
 	EvaluatePatchPosture(r)
 	if r.VulnerabilityStatus != "MULTIPLE_RUNTIMES_MIXED_PATCH_LEVELS_REVIEW_REQUIRED" {
