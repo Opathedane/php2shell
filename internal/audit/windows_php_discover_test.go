@@ -71,7 +71,7 @@ func TestWindowsAppDataPHP8424BelowUpstreamFix(t *testing.T) {
 		t.Fatal(r.PatchAssessments)
 	}
 	a := r.PatchAssessments[0]
-	if a.Status != "BELOW_UPSTREAM_FIX" || a.MinimumFixed != "8.4.27" || a.ObservedVersion != "8.4.24" {
+	if a.Status != "BELOW_UPSTREAM_FIX" || a.MinimumFixed != "8.4.29" || a.ObservedVersion != "8.4.24" {
 		t.Fatalf("%+v", a)
 	}
 	if r.VulnerabilityStatus != "BELOW_UPSTREAM_FIX_OBSERVED_PATCH_REVIEW_REQUIRED" {
@@ -82,7 +82,7 @@ func TestWindowsAppDataPHP8424BelowUpstreamFix(t *testing.T) {
 		t.Fatalf("label=%q vers=%v", label, vers)
 	}
 	html := string(EncodeHTML(r))
-	if !strings.Contains(html, "8.4.24") || !strings.Contains(html, "8.4.27") || !strings.Contains(html, "Update review required") {
+	if !strings.Contains(html, "8.4.24") || !strings.Contains(html, "8.4.29") || !strings.Contains(html, "Update review required") {
 		t.Fatal("report missing patch guidance")
 	}
 	// Installed CLI evidence must not be framed as verified active web runtime.

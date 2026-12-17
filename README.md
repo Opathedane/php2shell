@@ -6,17 +6,19 @@
 
 **Defensive PHP inventory and patch-review for Windows, Linux, and macOS.**
 
-PHP2Shell is a **read-only**, offline-friendly scanner that discovers PHP installations (and related web-server configuration), compares **observed** versions to the October 2026 upstream security fixes, and writes a local **HTML + CSV** report pair plus a small **status JSON** for automation.
+PHP2Shell is a **read-only**, offline-friendly scanner that discovers PHP installations (and related web-server configuration), compares **observed** versions to the **December 2026** upstream security fixes (preserving October 2026 CVE IDs), optionally assesses configuration conditions for selected critical advisories, and writes a local **HTML + CSV** report pair plus a small **status JSON** for automation.
 
 It does **not** exploit systems, execute discovered PHP binaries, upload your data, or certify that a host is patched or uncompromised.
 
 > **Naming:** This project is the **PHP2Shell assessment tool** (a defensive scanner). It assesses advisories such as CVE-2026-109618 / CVE-2026-109619. It is **not** an exploit toolkit and is not affiliated with any similarly nicknamed vulnerability or offensive tooling.
 
-**Latest public release: [v2.8.2](https://github.com/Opathedane/php2shell/releases/tag/v2.8.2).** Confirm `php2shell version` matches the binary you run, and verify files against `SHA256SUMS` on the [Releases](https://github.com/Opathedane/php2shell/releases/latest) page.
+**Latest public release: [v3.0.0](https://github.com/Opathedane/php2shell/releases/tag/v3.0.0).** Confirm `php2shell version` matches the binary you run, and verify files against `SHA256SUMS` on the [Releases](https://github.com/Opathedane/php2shell/releases/latest) page.
 
 | Advisory | How PHP2Shell treats it |
 | --- | --- |
-| **CVE-2026-109618**, **CVE-2026-109619** | Compare observed versions to upstream fixes **8.5.12 / 8.4.27 / 8.3.36 / 8.2.35** (21 Oct 2026). Vendor backports need your separate verification. |
+| **Dec 17 2026 minima** | Compare observed versions to **8.6.1 / 8.5.14 / 8.4.29 / 8.3.38 / 8.2.37**. Vendor backports need your separate verification. |
+| **CVE-2026-109618**, **CVE-2026-109619** | Still named on reports; Oct thresholds superseded by Dec minima for version comparison. |
+| **CVE-2026-151113 / 150630 / 151070 / 128988 / 150691** | Version + configuration-condition findings (observed/partial/unresolved — never “exploitable”/“safe”). |
 | **CVE-2026-115560** | Informational only from observed `php.ini` text — prefer `session.upload_progress.enabled=0`; **no fixed versions invented**. |
 
 ---

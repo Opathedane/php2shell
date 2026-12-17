@@ -1,5 +1,18 @@
 ## Unreleased
 
+## v3.0.0 — 2026-12-17
+
+- Feature: Data-driven advisory registry; Dec 17 2026 upstream minima **8.2.37 / 8.3.38 / 8.4.29 / 8.5.14 / 8.6.1** (Oct CVE IDs preserved; Oct thresholds superseded for comparison).
+- Feature: Configuration-condition engine for CVE-2026-151113 / 150630 / 151070 / 128988 / 150691 with separated version / config / exposure / remediation axes (never EXPLOITABLE/SAFE).
+- Feature: Apache ErrorDocument / SSI / Options Includes / bounded `.htaccess` under DocumentRoot; deeper bounded includes (depth 2–3).
+- Feature: php.ini / FPM whitelist for OPcache JIT and MySQL charset keys; locale / Windows ANSI code-page observation.
+- Feature: Optional bounded `--php-source-root` static pattern analysis (off by default; no execution).
+- Feature: Operator `--exposure` and `--remediation-policy` (24h/72h/auto/off); SLA text/timestamps only — exit codes and status JSON unchanged.
+- Output: Fleet CSV **v4** additive columns; HTML configuration-condition section; assessment schema v1 additive fields.
+- Docs: [docs/releases/v3.0.0.md](docs/releases/v3.0.0.md); patch guidance / coverage / CSV schema updates.
+- Scope: read-only; no PHP/DB/exploit probes; active HTTP runtime remains unverified.
+- Field: Dec 2026 critical-CVE lab + CI green on PR #52; real-host condition-assessor validation **NOT YET FIELD-VALIDATED**.
+
 ## v2.8.2 — 2026-10-27
 
 - Fix: WampServer-style `phpX.Y.Z` install-path version inference (in addition to bare `X.Y.Z`); provenance remains `path_inferred` / MEDIUM — not verified binary metadata and not active-runtime proof.

@@ -1,6 +1,6 @@
 # Compromise investigation (v2.7.0+)
 
-Evidence-based **investigation assist** for CVE-2026-109618 / CVE-2026-109619. This extends PHP2Shell beyond patch inventory. It is **not** a clearance tool and never claims a host is clean or confirmed compromised.
+Evidence-based **investigation assist** for CVE-2026-109618 / CVE-2026-109619 (and related Dec 2026 patch posture — see [OFFICIAL-PHP2SHELL-PATCH-GUIDANCE.md](OFFICIAL-PHP2SHELL-PATCH-GUIDANCE.md)). This extends PHP2Shell beyond patch inventory. It is **not** a clearance tool and never claims a host is clean or confirmed compromised. Configuration-condition findings (v3) are a separate axis from IR statuses.
 
 **Shipped from [v2.7.0](https://github.com/Opathedane/php2shell/releases/tag/v2.7.0); latest [v2.7.1](https://github.com/Opathedane/php2shell/releases/tag/v2.7.1)** adds Calif-aligned IR accuracy, offline Cloudflare WAF `firewall_events` ingestion (attempt axis only), and deployment status JSON. Field validation baseline: [FIELD-VALIDATION-2.7.0.md](FIELD-VALIDATION-2.7.0.md). Notes: [releases/v2.7.1.md](releases/v2.7.1.md).
 

@@ -76,7 +76,7 @@ func TestWindowsVMReport8424PathInferencePipeline(t *testing.T) {
 		if a.Confidence == "MEDIUM" && strings.Contains(a.Qualification, "PATH-INFERRED") {
 			sawConfidence = true
 		}
-		if a.Status != "BELOW_UPSTREAM_FIX" || a.MinimumFixed != "8.4.27" {
+		if a.Status != "BELOW_UPSTREAM_FIX" || a.MinimumFixed != "8.4.29" {
 			t.Fatalf("unexpected assessment %+v", a)
 		}
 		installKeys[a.InstallKey] = struct{}{}
@@ -104,7 +104,7 @@ func TestWindowsVMReport8424PathInferencePipeline(t *testing.T) {
 	html := string(EncodeHTML(r))
 	for _, want := range []string{
 		"8.4.24",
-		"8.4.27",
+		"8.4.29",
 		"Update review required",
 		"path-inferred",
 		"confidence=MEDIUM",
@@ -127,7 +127,7 @@ func TestWindowsVMReport8424PathInferencePipeline(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(fleetRows) != 1 || fleetRows[0].PHPVersion != "8.4.24" || fleetRows[0].UpstreamMinimumFixed != "8.4.27" {
+	if len(fleetRows) != 1 || fleetRows[0].PHPVersion != "8.4.24" || fleetRows[0].UpstreamMinimumFixed != "8.4.29" {
 		t.Fatalf("fleet CSV %+v", fleetRows)
 	}
 	if fleetRows[0].VersionEvidence != "path_inferred" || fleetRows[0].VersionConfidence != "MEDIUM" {
@@ -149,7 +149,7 @@ func TestWindowsVMReport8424PathInferencePipeline(t *testing.T) {
 	if !strings.Contains(csv, "confidence=MEDIUM") || !strings.Contains(csv, "binary_path_inferred_version") {
 		t.Fatalf("CSV missing confidence/inferred type: %s", csv)
 	}
-	if !strings.Contains(csv, "BELOW_UPSTREAM_FIX") || !strings.Contains(csv, "min_fixed=8.4.27") {
+	if !strings.Contains(csv, "BELOW_UPSTREAM_FIX") || !strings.Contains(csv, "min_fixed=8.4.29") {
 		t.Fatalf("CSV missing patch status: %s", csv)
 	}
 
@@ -157,7 +157,7 @@ func TestWindowsVMReport8424PathInferencePipeline(t *testing.T) {
 	if len(groups) != 1 {
 		t.Fatalf("expected one grouped installation, got %d (%+v)", len(groups), groups)
 	}
-	if groups[0].Version != "8.4.24" || groups[0].MinimumFixed != "8.4.27" {
+	if groups[0].Version != "8.4.24" || groups[0].MinimumFixed != "8.4.29" {
 		t.Fatalf("%+v", groups[0])
 	}
 }

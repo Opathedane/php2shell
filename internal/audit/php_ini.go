@@ -518,6 +518,10 @@ func (st *phpIniScanState) observePHPIniFile(r *Report, path, source, class stri
 			settingDetail += "; temporary_mitigation_unverified=patch_required; do_not_treat_as_validated_hardening"
 		case "session.serialize_handler":
 			settingDetail += "; observed_initial_handler_text_only=not_runtime_ini_set_attestation"
+		case "opcache.jit", "opcache.jit_buffer_size":
+			settingDetail += "; jit_default_off_version_specific; observed_text_only=not_effective_runtime_setting"
+		case "mysqli.default_charset", "default_charset":
+			settingDetail += "; connection_charset_text_only=not_live_mysql_session_attestation"
 		}
 		r.AddEvidence(Evidence{
 			Type:           "configuration_observation",

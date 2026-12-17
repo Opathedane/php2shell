@@ -1,6 +1,6 @@
 # PHP2Shell – consultant quick start
 
-**This tool does not certify a server as patched or uncompromised.** Use it for authorized inventory, evidence-qualified patch review, and offline compromise investigation assist. Latest public release: **v2.8.2**. Confirm `php2shell version` on the binary you run matches the release you downloaded. Platform matrix and honesty limits: [SUPPORTED-COVERAGE.md](SUPPORTED-COVERAGE.md).
+**This tool does not certify a server as patched or uncompromised.** Use it for authorized inventory, evidence-qualified patch review, and offline compromise investigation assist. Latest public release: **v3.0.0**. Confirm `php2shell version` on the binary you run matches the release you downloaded. Platform matrix and honesty limits: [SUPPORTED-COVERAGE.md](SUPPORTED-COVERAGE.md).
 
 Download the build matching the destination OS/CPU from GitHub **Releases** (Windows, Linux, or macOS darwin archives). No Python, Go, PHP, installer, or network access is required for the basic local inventory. The optional IOC update requires an independently authenticated rule signing key and a reviewed signed ruleset; the repository does **not** include a validated PHP2Shell-specific rulepack yet.
 
@@ -156,6 +156,6 @@ Exit codes: `0` pair written, `1` fatal, `2` pair written but incomplete.
 
 Verify downloads with `SHA256SUMS` from a trusted release. Checksums do not replace code signing.
 
-## Official PHP2Shell patch assessment (21 October 2026)
+## Official PHP2Shell patch assessment (17 December 2026)
 
-Upstream minima: **8.5.12 / 8.4.27 / 8.3.36 / 8.2.35**. Vendor backports need separate verification. Operator-reported runtime flags are available; they are not automatic attestation. See [official patch guidance](OFFICIAL-PHP2SHELL-PATCH-GUIDANCE.md).
+Upstream minima: **8.6.1 / 8.5.14 / 8.4.29 / 8.3.38 / 8.2.37**. Vendor backports need separate verification. Operator-reported runtime flags are available; they are not automatic attestation. Optional `--exposure` / `--remediation-policy` / `--php-source-root` affect condition reporting only. See [official patch guidance](OFFICIAL-PHP2SHELL-PATCH-GUIDANCE.md).

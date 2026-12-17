@@ -55,7 +55,7 @@ func TestWindowsNoPHPWithinCoverage(t *testing.T) {
 	if strings.Contains(html, "Identify which PHP binary or SAPI") {
 		t.Fatal("must not recommend runtime identification when no PHP found")
 	}
-	if strings.Contains(html, "Apply upstream PHP 8.5.12") {
+	if strings.Contains(html, "Apply upstream PHP 8.6.1") {
 		t.Fatal("must not dump upstream patch remediation when no PHP found")
 	}
 	if strings.Contains(html, "Validate remediation by checking the active web handler") {
@@ -112,7 +112,7 @@ func TestNoPHPIncompleteInventory(t *testing.T) {
 		t.Fatal("expected genuine gaps in executive card")
 	}
 	joined := strings.Join(r.RecommendedActions, "\n")
-	if strings.Contains(joined, "Apply upstream PHP 8.5.12") {
+	if strings.Contains(joined, "Apply upstream PHP 8.6.1") {
 		t.Fatal("incomplete no-PHP must not dump full patch recipe")
 	}
 }
@@ -152,7 +152,7 @@ func TestMultiplePHPInstallationsReporting(t *testing.T) {
 	r := NewReport("multi", "linux", "amd64")
 	attachCompleteLinuxCoverage(r)
 	r.AddEvidence(Evidence{Type: "binary_static_version", Name: "php", Version: "8.2.34", Source: "static", Location: "/usr/bin/php8.2"})
-	r.AddEvidence(Evidence{Type: "binary_static_version", Name: "php-fpm", Version: "8.4.27", Source: "static", Location: "/usr/sbin/php-fpm8.4"})
+	r.AddEvidence(Evidence{Type: "binary_static_version", Name: "php-fpm", Version: "8.4.29", Source: "static", Location: "/usr/sbin/php-fpm8.4"})
 	EvaluatePatchPosture(r)
 	FinalizeSummary(r)
 	label, vers := humanPHPDetected(r)
@@ -186,7 +186,7 @@ func TestMultiplePHPInstallationsReporting(t *testing.T) {
 func TestHTMLPatchedAndBelowThresholdPhrases(t *testing.T) {
 	patched := NewReport("ok", "linux", "amd64")
 	attachCompleteLinuxCoverage(patched)
-	patched.AddEvidence(Evidence{Type: "binary_static_version", Name: "php", Version: "8.4.27", Source: "static", Location: "/usr/bin/php"})
+	patched.AddEvidence(Evidence{Type: "binary_static_version", Name: "php", Version: "8.4.29", Source: "static", Location: "/usr/bin/php"})
 	EvaluatePatchPosture(patched)
 	FinalizeSummary(patched)
 	htmlOK := string(EncodeHTML(patched))

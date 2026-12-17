@@ -132,7 +132,7 @@ func TestApacheWindowsHttpdNonStandardPathsAndCGI(t *testing.T) {
 	}
 
 	html := string(EncodeHTML(r))
-	for _, want := range []string{"8.4.24", "8.4.27", "Update review required", "apache"} {
+	for _, want := range []string{"8.4.24", "8.4.29", "Update review required", "apache"} {
 		if !strings.Contains(strings.ToLower(html), strings.ToLower(want)) {
 			t.Fatalf("HTML missing %q", want)
 		}
@@ -266,7 +266,7 @@ AddHandler application/x-httpd-php .php
 		t.Fatal("HTML missing vhost name")
 	}
 	rows, err := ParseFleetCSV(mustEncodeFleet(t, r))
-	if err != nil || rows[0].PHPVersion != "8.4.24" || rows[0].UpstreamMinimumFixed != "8.4.27" {
+	if err != nil || rows[0].PHPVersion != "8.4.24" || rows[0].UpstreamMinimumFixed != "8.4.29" {
 		t.Fatalf("%+v err=%v", rows, err)
 	}
 }

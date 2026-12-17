@@ -76,10 +76,6 @@ func HumanAdvisoryStatusLabel(status string) string {
 	}
 }
 
-// OfficialFixThresholdsSummary lists embedded upstream fix thresholds for display.
-func OfficialFixThresholdsSummary() string {
-	return "8.5.12 / 8.4.27 / 8.3.36 / 8.2.35 (upstream; vendor backports require separate verification)"
-}
 
 // PHPLifecycleNote returns a short lifecycle note for a major.minor branch (informational only).
 func PHPLifecycleNote(version string) string {

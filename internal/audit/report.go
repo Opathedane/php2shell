@@ -62,7 +62,7 @@ func EncodeCSV(r *Report) ([]byte, error) {
 		}
 	}
 	for i, action := range r.RecommendedActions {
-		values := []string{"recommended_action", fmt.Sprint(i + 1), "", "2026-10-21 PHP security advisory", "", action, "ACTION_REQUIRES_ANALYST_REVIEW"}
+		values := []string{"recommended_action", fmt.Sprint(i + 1), "", AdvisoryDate + " PHP security advisory", "", action, "ACTION_REQUIRES_ANALYST_REVIEW"}
 		for j := range values {
 			values[j] = SpreadsheetSafe(values[j])
 		}
@@ -129,13 +129,13 @@ details{border:1px solid var(--line);border-radius:8px;background:var(--card);ma
 	b.WriteString(`<section class="cards" aria-label="Executive summary">`)
 	b.WriteString(`<article class="card"><h2>Patch assessment</h2><p class="value">` + h(vulnLabel) + `</p><p class="detail">`)
 	if discKind == phpDiscNoneWithinCoverage {
-		b.WriteString(`No PHP-specific remediation was identified for CVE-2026-109618 / CVE-2026-109619 within this scan scope.`)
+		b.WriteString(`No PHP-specific remediation was identified for the assessed CVE set within this scan scope.`)
 	} else if discKind == phpDiscNoneIncomplete {
 		b.WriteString(`Patch status undetermined because relevant PHP inventory was incomplete. Upstream thresholds (` + h(AdvisoryDate) + `): ` + h(OfficialFixThresholdsSummary()) + `.`)
 	} else if r.VulnerabilityStatus == "MULTIPLE_RUNTIMES_MIXED_PATCH_LEVELS_REVIEW_REQUIRED" {
 		b.WriteString(`Multiple PHP installations with mixed patch levels were observed — review each installation below. Upstream thresholds (` + h(AdvisoryDate) + `): ` + h(OfficialFixThresholdsSummary()) + `. Rules reviewed ` + h(AdvisoryRulesReviewedUTC) + `.`)
 	} else {
-		b.WriteString(`Primary outcome for CVE-2026-109618 / CVE-2026-109619. Upstream thresholds (` + h(AdvisoryDate) + `): ` + h(OfficialFixThresholdsSummary()) + `. Rules reviewed ` + h(AdvisoryRulesReviewedUTC) + `.`)
+		b.WriteString(`Version assessment against Oct 2026 and Dec 2026 upstream advisories. Upstream thresholds (` + h(AdvisoryDate) + `): ` + h(OfficialFixThresholdsSummary()) + `. Rules reviewed ` + h(AdvisoryRulesReviewedUTC) + `.`)
 	}
 	b.WriteString(`</p></article>`)
 	b.WriteString(`<article class="card"><h2>PHP installations found</h2><p class="value">` + h(phpLabel) + `</p><p class="detail">`)
@@ -313,9 +313,49 @@ details{border:1px solid var(--line);border-radius:8px;background:var(--card);ma
 		b.WriteString(`<details><summary>Advisory reference (no PHP-specific patch actions from this scan)</summary><div class="body"><p>Official advisory context: <a href="` + h(AdvisoryURL) + `">` + h(AdvisoryURL) + `</a>. Use only after confirming a PHP installation outside this scan coverage.</p></div></details>`)
 	}
 
+	if len(r.ConditionFindings) > 0 {
+		b.WriteString(`<h2 class="section">Configuration-condition findings (Dec 2026)</h2>`)
+		b.WriteString(`<p>These reviews separate <strong>version</strong>, <strong>configuration</strong>, <strong>operator exposure</strong> (` + h(normalizeExposure(r.OperatorExposure)) + `), and <strong>remediation policy</strong> (` + h(normalizeRemediationPolicy(r.RemediationPolicy)) + `). Observed conditions are <strong>not</strong> proven exploitability. Missing evidence is <strong>not</strong> proof of safety. External exposure is never inferred from listening ports alone.</p>`)
+		b.WriteString(`<table><thead><tr><th>CVE</th><th>Condition</th><th>Version / config / exposure</th><th>Remediation</th><th>Evidence &amp; gaps</th></tr></thead><tbody>`)
+		for _, f := range r.ConditionFindings {
+			b.WriteString(`<tr><td>` + h(f.CVE) + `<br><small>` + h(f.Title) + `</small>`)
+			if f.AdvisoryURL != "" {
+				b.WriteString(`<br><a href="` + h(f.AdvisoryURL) + `">advisory</a>`)
+			}
+			b.WriteString(`</td>`)
+			b.WriteString(`<td>` + h(f.Status) + `<br><small>confidence=` + h(f.Confidence) + `</small></td>`)
+			b.WriteString(`<td>version=` + h(f.VersionStatus) + `<br>config=` + h(f.ConfigStatus) + `<br>exposure=` + h(f.ExposureStatus) + `</td>`)
+			b.WriteString(`<td>` + h(f.RemediationPriority))
+			if f.RemediationDueUTC != "" {
+				b.WriteString(`<br><small>due ` + h(f.RemediationDueUTC) + `</small>`)
+			}
+			b.WriteString(`<br><small>` + h(f.RequiredAction) + `</small></td>`)
+			evBits := make([]string, 0, len(f.Evidence))
+			for _, e := range f.Evidence {
+				bit := e.SourceFile
+				if e.LineNumber > 0 {
+					bit += ":" + fmt.Sprint(e.LineNumber)
+				}
+				if e.Snippet != "" {
+					bit += " — " + e.Snippet
+				}
+				evBits = append(evBits, bit)
+			}
+			b.WriteString(`<td><small>` + h(strings.Join(evBits, "; ")) + `</small>`)
+			if len(f.UnresolvedPrereqs) > 0 {
+				b.WriteString(`<br><small>Unresolved: ` + h(strings.Join(f.UnresolvedPrereqs, "; ")) + `</small>`)
+			}
+			if len(f.CoverageLimitations) > 0 {
+				b.WriteString(`<br><small>Limits: ` + h(strings.Join(f.CoverageLimitations, "; ")) + `</small>`)
+			}
+			b.WriteString(`<br><small>` + h(f.Qualification) + `</small></td></tr>`)
+		}
+		b.WriteString(`</tbody></table>`)
+	}
+
 	if len(r.AdditionalAdvisories) > 0 {
 		b.WriteString(`<h2 class="section">Additional security advisories</h2>`)
-		b.WriteString(`<p>CVE-2026-115560 is reviewed separately from CVE-2026-109618 / CVE-2026-109619. Conclusions use observed configuration text only — never a definitive vulnerable or safe verdict. No fixed-version threshold is published yet.</p>`)
+		b.WriteString(`<p>CVE-2026-115560 is reviewed separately from the primary Oct/Dec 2026 patch thresholds. Conclusions use observed configuration text only — never a definitive vulnerable or safe verdict. No fixed-version threshold is published yet.</p>`)
 		b.WriteString(`<table><thead><tr><th>CVE</th><th>Status</th><th>Observed configuration</th><th>Missing evidence</th><th>Recommended action</th></tr></thead><tbody>`)
 		for _, a := range r.AdditionalAdvisories {
 			b.WriteString(`<tr><td>` + h(a.CVE) + `<br><small>` + h(a.Title) + `</small><br><a href="` + h(a.AdvisoryURL) + `">PHP.net advisory</a></td>`)
@@ -340,8 +380,9 @@ details{border:1px solid var(--line);border-radius:8px;background:var(--card);ma
 		for _, e := range r.Evidence {
 			if e.Type != "running_process" && e.Type != "iis_php_handler_config" && e.Type != "iis_site_config" &&
 				e.Type != "apache_vhost_config" && e.Type != "apache_php_handler_config" && e.Type != "apache_php_module_config" && e.Type != "apache_remote_php_backend" &&
+				e.Type != "apache_errordocument" && e.Type != "apache_htaccess_errordocument" && e.Type != "apache_ssi_includes" && e.Type != "apache_htaccess_ssi" &&
 				e.Type != "nginx_site_config" && e.Type != "nginx_php_handler_config" && e.Type != "nginx_remote_php_backend" && e.Type != "nginx_php_upstream_config" && e.Type != "php_fpm_pool_config" &&
-				e.Type != "nginx_include_unresolved" &&
+				e.Type != "nginx_include_unresolved" && e.Type != "system_locale" && e.Type != "windows_ansi_codepage" &&
 				e.Type != "binary_static_version" && e.Type != "binary_path_inferred_version" && e.Type != "binary_path" && e.Type != "operator_reported_web_runtime" {
 				continue
 			}

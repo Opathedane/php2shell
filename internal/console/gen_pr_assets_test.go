@@ -89,7 +89,7 @@ Open the HTML report for findings; use CSV for fleet consolidation.
 		r.AddCheck("binary_paths", "OK", "ok")
 		r.AddCheck("processes", "PARTIAL", "ok")
 		r.AddEvidence(audit.Evidence{Type: "binary_static_version", Name: "php", Version: "8.2.34", Source: "static", Location: "/usr/bin/php8.2"})
-		r.AddEvidence(audit.Evidence{Type: "binary_static_version", Name: "php-fpm", Version: "8.4.27", Source: "static", Location: "/usr/sbin/php-fpm8.4"})
+		r.AddEvidence(audit.Evidence{Type: "binary_static_version", Name: "php-fpm", Version: "8.4.29", Source: "static", Location: "/usr/sbin/php-fpm8.4"})
 		audit.EvaluatePatchPosture(r)
 		audit.FinalizeSummary(r)
 		mustWrite(t, filepath.Join(outDir, "html-multi-install.html"), audit.EncodeHTML(r))

@@ -101,8 +101,8 @@ func TestInvestigationPositiveErrorPatternsIndependentOfCompromise(t *testing.T)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !strings.Contains(string(csv), FleetCSVSchemaV3) {
-		t.Fatalf("fleet CSV should be v3: %s", string(csv)[:200])
+	if !strings.Contains(string(csv), FleetCSVSchemaV4) {
+		t.Fatalf("fleet CSV should be v4: %s", string(csv)[:200])
 	}
 	if !strings.Contains(string(csv), "SUSPECTED_ATTEMPTS_REVIEW") || !strings.Contains(string(csv), "NOT_ASSESSED") {
 		t.Fatalf("CSV should show independent statuses:\n%s", string(csv))
@@ -232,7 +232,7 @@ func TestFleetCSVV3RollupAcceptsV2(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(rows) != 1 || rows[0].SchemaVersion != FleetCSVSchemaV3 {
+	if len(rows) != 1 || rows[0].SchemaVersion != FleetCSVSchemaV4 {
 		t.Fatalf("rows=%+v", rows)
 	}
 	if rows[0].ExploitationAttemptStatus != "NO_MATCHES_IN_SCOPE" || rows[0].PossibleCompromiseStatus != "NOT_ASSESSED" {
@@ -240,7 +240,7 @@ func TestFleetCSVV3RollupAcceptsV2(t *testing.T) {
 	}
 }
 
-func TestFleetCSVParseV1V2AndRollupToV3(t *testing.T) {
+func TestFleetCSVParseV1V2AndRollupToV4(t *testing.T) {
 	v1 := []byte("\xEF\xBB\xBFschema_version,scan_id,hostname,os,architecture,scan_timestamp_utc,scanner_version,customer_label,install_id,php_version,version_confidence,version_evidence,install_path,component_name,upstream_minimum_fixed,patch_status,remediation_priority,recommended_action,qualification,active_http_runtime_status,compromise_status,host_vulnerability_status,discovery_completeness,limitations_summary\n" +
 		"php2shell-fleet-csv/v1,id1,h1,linux,amd64,2026-10-21T00:00:00Z,2.4.0,,host:no_comparable_install,,,php_not_observed_in_scope,,,NOT_VERIFIED,REVIEW,act,qual,NOT_VERIFIED,NOT_ASSESSED,NOT_VERIFIED,PARTIAL,limits\n")
 	v2 := []byte("\xEF\xBB\xBFschema_version,scan_id,hostname,os,architecture,scan_timestamp_utc,scanner_version,customer_label,install_id,php_version,version_confidence,version_evidence,install_path,component_name,upstream_minimum_fixed,patch_status,remediation_priority,recommended_action,qualification,active_http_runtime_status,compromise_status,host_vulnerability_status,discovery_completeness,limitations_summary,config_discovery_status,config_candidate_count,config_setting_observation_count,config_correlated_to_install,config_primary_ini_path,config_ini_classes\n" +
@@ -284,8 +284,8 @@ func TestFleetCSVParseV1V2AndRollupToV3(t *testing.T) {
 		t.Fatalf("want 2 rows, got %d", len(rows))
 	}
 	for _, row := range rows {
-		if row.SchemaVersion != FleetCSVSchemaV3 {
-			t.Fatalf("rollup must emit v3, got %s", row.SchemaVersion)
+		if row.SchemaVersion != FleetCSVSchemaV4 {
+			t.Fatalf("rollup must emit v4, got %s", row.SchemaVersion)
 		}
 	}
 }

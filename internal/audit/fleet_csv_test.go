@@ -25,7 +25,7 @@ func TestEncodeFleetCSVFormulaAndBOM(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(rows) != 1 || rows[0].PHPVersion != "8.4.24" || rows[0].UpstreamMinimumFixed != "8.4.27" {
+	if len(rows) != 1 || rows[0].PHPVersion != "8.4.24" || rows[0].UpstreamMinimumFixed != "8.4.29" {
 		t.Fatalf("%+v", rows)
 	}
 	if rows[0].VersionEvidence != "verified_binary_metadata" {
@@ -116,13 +116,13 @@ func TestFleetPathInferredConsistencyHTMLCSV(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(rows) != 1 || rows[0].PHPVersion != "8.4.24" || rows[0].UpstreamMinimumFixed != "8.4.27" {
+	if len(rows) != 1 || rows[0].PHPVersion != "8.4.24" || rows[0].UpstreamMinimumFixed != "8.4.29" {
 		t.Fatalf("%+v", rows)
 	}
 	if rows[0].VersionEvidence != "path_inferred" || rows[0].VersionConfidence != "MEDIUM" {
 		t.Fatalf("%+v", rows[0])
 	}
-	if !strings.Contains(html, "8.4.24") || !strings.Contains(html, "8.4.27") {
+	if !strings.Contains(html, "8.4.24") || !strings.Contains(html, "8.4.29") {
 		t.Fatal("HTML inconsistent with CSV")
 	}
 	if r.VulnerabilityStatus != "BELOW_UPSTREAM_FIX_OBSERVED_PATCH_REVIEW_REQUIRED" {
@@ -187,7 +187,7 @@ func TestRollupFleetCSVThreeServers(t *testing.T) {
 		return p
 	}
 	mk("srv-win", "8.4.24", "below")
-	mk("srv-linux", "8.4.27", "ok")
+	mk("srv-linux", "8.4.29", "ok")
 	mk("srv-empty", "", "none")
 
 	out := filepath.Join(dir, "customer-summary.csv")

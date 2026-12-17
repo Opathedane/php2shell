@@ -4,10 +4,11 @@ This guide is for IT administrators reading an HTML report or CSV fleet row for 
 
 PHP2Shell assesses **observed PHP inventory** against official upstream advisories. A successful scan is **not** proof that the HTTP-serving runtime is patched or that the host is uncompromised.
 
-**Latest public release: [v2.8.2](https://github.com/Opathedane/php2shell/releases/tag/v2.8.2).**  
-**Primary CVEs:** CVE-2026-109618, CVE-2026-109619  
-**Upstream fix thresholds (21 Oct 2026):** PHP 8.5.12 / 8.4.27 / 8.3.36 / 8.2.35  
-**Additional advisory:** CVE-2026-115560 (informational; no fixed versions yet)
+**Latest public release: [v3.0.0](https://github.com/Opathedane/php2shell/releases/tag/v3.0.0).** Notes: [releases/v3.0.0.md](releases/v3.0.0.md).  
+**Primary version comparison:** Dec 17 2026 minima — PHP **8.6.1 / 8.5.14 / 8.4.29 / 8.3.38 / 8.2.37**  
+**Preserved Oct CVEs:** CVE-2026-109618, CVE-2026-109619 (thresholds superseded for comparison)  
+**Dec 2026 critical condition CVEs:** CVE-2026-151113, CVE-2026-150630, CVE-2026-151070, CVE-2026-128988, CVE-2026-150691  
+**Additional advisory:** CVE-2026-115560 (informational; no fixed versions invented)
 
 Synthetic full HTML example (no customer data): [`assets/report-example-patch-assessment.html`](assets/report-example-patch-assessment.html) · preview PNG: [`assets/report-example-patch-assessment-v2.8.2.png`](assets/report-example-patch-assessment-v2.8.2.png). Additional fixtures: [`testdata/examples/v2.7.2-qa/`](../testdata/examples/v2.7.2-qa/).
 
@@ -26,6 +27,7 @@ Synthetic full HTML example (no customer data): [`assets/report-example-patch-as
 | **Active web runtime** | Was the HTTP-serving PHP runtime verified? (Usually **not**) |
 | **What could not be verified** | Package DB gaps, permissions, truncation, runtime |
 | **Recommended next steps** | Practical actions (always before optional IR) |
+| **Configuration-condition findings** | Dec 2026 config prerequisites (observed/partial/unresolved — never “exploitable”/“safe”) |
 | **Additional security advisories** | CVE-2026-115560 config review (if any) |
 | **Optional investigation findings** | Only when IR inputs were used or findings exist |
 | **Expandable technical evidence** | Full detail for auditors |
@@ -36,7 +38,7 @@ Synthetic full HTML example (no customer data): [`assets/report-example-patch-as
 
 ### A. Observed version below upstream fix threshold
 
-**Meaning:** Inventory shows a comparable version **lower** than the upstream fix for that branch (for example 8.3.24 when the fix is 8.3.36).
+**Meaning:** Inventory shows a comparable version **lower** than the upstream fix for that branch (for example 8.3.24 when the fix is 8.3.38).
 
 **Typical HTML language:** “Update review required”
 
@@ -55,7 +57,7 @@ Synthetic full HTML example (no customer data): [`assets/report-example-patch-as
 
 ### B. Observed version meets upstream fix threshold
 
-**Meaning:** Inventory shows a version at or above the upstream fix (for example 8.3.36).
+**Meaning:** Inventory shows a version at or above the upstream fix (for example 8.3.38).
 
 **Typical HTML language:** “No below-threshold versions observed (active runtime unverified)”
 
@@ -79,7 +81,7 @@ Synthetic full HTML example (no customer data): [`assets/report-example-patch-as
 
 **Do this:**
 
-1. Prefer upgrading to a supported fixed branch (8.2.35+ / 8.3.36+ / 8.4.27+ / 8.5.12+).
+1. Prefer upgrading to a supported fixed branch (8.2.37+ / 8.3.38+ / 8.4.29+ / 8.5.14+ / 8.6.1+).
 2. If you must stay on vendor LTS, obtain **authoritative** vendor advisory evidence that both CVEs are fixed in that exact package revision.
 3. Preserve the raw package version string from the report (CSV / HTML evidence).
 
@@ -91,7 +93,7 @@ Synthetic full HTML example (no customer data): [`assets/report-example-patch-as
 
 ### D. Insufficient evidence / unknown patch status
 
-**Meaning:** Version string missing, major.minor only, unparseable, prerelease/RC, or branch not in the advisory table (for example PHP 8.6.x stable until covered).
+**Meaning:** Version string missing, major.minor only, unparseable, prerelease/RC, or branch not in the advisory table.
 
 **Typical HTML language:** “Inconclusive”
 

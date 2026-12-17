@@ -14,7 +14,10 @@ const (
 	maxApacheConfigBytes     = 2 << 20
 	maxApacheVHostEvidence   = 128
 	maxApacheHandlerEvidence = 128
-	maxApacheIncludeDepth    = 1
+	maxApacheIncludeDepth    = 3
+	maxApacheHtaccessFiles   = 32
+	maxApacheHtaccessBytes   = 256 << 10
+	maxApacheDocRootsTracked = 64
 )
 
 // Well-known Apache HTTP Server config roots only (no filesystem-wide search).
@@ -38,8 +41,8 @@ var apacheConfigRootGlobs = []string{
 }
 
 var (
-	reApacheDirective = regexp.MustCompile(`(?i)^\s*(DocumentRoot|ServerName|ServerAlias|LoadModule|SetHandler|AddHandler|Action|ProxyPassMatch|ProxyPass|FcgidWrapper|Include|IncludeOptional|PHPIniDir)\s+(.+?)\s*$`)
-	reApacheVHostOpen = regexp.MustCompile(`(?i)^\s*<VirtualHost\b([^>]*)>`)
+	reApacheDirective = regexp.MustCompile(`(?i)^\s*(DocumentRoot|ServerName|ServerAlias|LoadModule|SetHandler|AddHandler|Action|ProxyPassMatch|ProxyPass|FcgidWrapper|Include|IncludeOptional|PHPIniDir|ErrorDocument|Options|AllowOverride|AddOutputFilter|SetOutputFilter|AddOutputFilterByType)\s+(.+?)\s*$`)
+	reApacheVHostOpen  = regexp.MustCompile(`(?i)^\s*<VirtualHost\b([^>]*)>`)
 	reApacheVHostClose = regexp.MustCompile(`(?i)^\s*</VirtualHost\s*>`)
 	reApacheComment    = regexp.MustCompile(`#.*$`)
 	rePHPModuleName    = regexp.MustCompile(`(?i)^php\d*_module$|^php_module$`)
@@ -131,30 +134,39 @@ func ApplyApacheRootsInventory(r *Report, roots []string) {
 	if state.truncated {
 		status = "TRUNCATED"
 	}
+	state.scanHtaccessUnderDocRoots(r)
+
 	r.AddCheck("apache_configuration", status, fmt.Sprintf(
-		"Read %d Apache config files under %d well-known root(s); %d VirtualHost/DocumentRoot rows; %d PHP-related handler/proxy rows; %d mod_php LoadModule rows; %d remote PHP backends (not local installs); %d local handler binaries version-inspected; %d inaccessible; active serving runtime unverified; Apache merge/IfModule/.htaccess not fully simulated; Includes limited to depth %d within allowlisted roots; Tomcat not scanned; .php filenames require explicit --webroot",
-		state.inspectedFiles, len(roots), state.vhosts, state.handlers, state.modules, state.remoteBackends, state.inspectedBinaries, state.inaccessibleBinaries, maxApacheIncludeDepth,
+		"Read %d Apache config files under %d well-known root(s); %d VirtualHost/DocumentRoot rows; %d PHP-related handler/proxy rows; %d mod_php LoadModule rows; %d ErrorDocument rows; %d SSI/Includes hints; %d .htaccess files; %d remote PHP backends (not local installs); %d local handler binaries version-inspected; %d inaccessible; active serving runtime unverified; Apache merge/IfModule/.htaccess not fully simulated; Includes limited to depth %d within allowlisted roots; Tomcat not scanned; .php filenames require explicit --webroot",
+		state.inspectedFiles, len(roots), state.vhosts, state.handlers, state.modules, state.errorDocuments, state.ssiHints, state.htaccessFiles, state.remoteBackends, state.inspectedBinaries, state.inaccessibleBinaries, maxApacheIncludeDepth,
 	))
 }
 
 type apacheScanState struct {
-	roots                 []string
-	rootSet               map[string]bool
-	seenFile              map[string]bool
-	inspectedFiles        int
-	vhosts                int
-	handlers              int
-	modules               int
-	remoteBackends        int
-	inspectedBinaries     int
-	inaccessibleBinaries  int
-	localHandlers         int
-	truncated              bool
-	seenHandlerKey        map[string]bool
-	seenVHostKey          map[string]bool
-	seenModuleKey         map[string]bool
-	seenRemoteKey         map[string]bool
-	seenExe               map[string]bool
+	roots                []string
+	rootSet              map[string]bool
+	seenFile             map[string]bool
+	inspectedFiles       int
+	vhosts               int
+	handlers             int
+	modules              int
+	errorDocuments       int
+	ssiHints             int
+	htaccessFiles        int
+	remoteBackends       int
+	inspectedBinaries    int
+	inaccessibleBinaries int
+	localHandlers        int
+	truncated             bool
+	seenHandlerKey       map[string]bool
+	seenVHostKey         map[string]bool
+	seenModuleKey        map[string]bool
+	seenRemoteKey        map[string]bool
+	seenExe              map[string]bool
+	seenErrorDocKey      map[string]bool
+	seenSSIKey           map[string]bool
+	docRoots             []string
+	seenDocRoot          map[string]bool
 }
 
 func (s *apacheScanState) initMaps() {
@@ -164,6 +176,9 @@ func (s *apacheScanState) initMaps() {
 		s.seenModuleKey = map[string]bool{}
 		s.seenRemoteKey = map[string]bool{}
 		s.seenExe = map[string]bool{}
+		s.seenErrorDocKey = map[string]bool{}
+		s.seenSSIKey = map[string]bool{}
+		s.seenDocRoot = map[string]bool{}
 	}
 }
 
@@ -274,6 +289,15 @@ func (s *apacheScanState) parseApacheConfig(r *Report, path, content string, dep
 			s.handleLoadModule(r, path, args)
 		case "sethandler", "addhandler", "action", "proxypassmatch", "proxypass", "fcgidwrapper", "phpinidir":
 			s.handlePHPDirective(r, path, dir, args, vServer, vRoot)
+		case "errordocument":
+			s.handleErrorDocument(r, path, args, false)
+		case "options":
+			s.handleSSIOptions(r, path, args, false)
+		case "addoutputfilter", "setoutputfilter", "addoutputfilterbytype":
+			s.handleSSIFilter(r, path, dir, args, false)
+		case "allowoverride":
+			// Recorded only as coverage context; .htaccess still bounded and not fully merged.
+			_ = args
 		}
 	}
 	flushVHost()
@@ -328,7 +352,150 @@ func (s *apacheScanState) addVHost(r *Report, configPath, serverName, docRoot, a
 		Detail:         detail,
 		Interpretation: "CONFIGURED_VHOST_PATH_NOT_PROOF_PHP_IS_SERVED_OR_ACTIVE_RUNTIME",
 	})
+	s.trackDocRoot(docRoot)
 	_ = configPath
+}
+
+func (s *apacheScanState) trackDocRoot(docRoot string) {
+	docRoot = strings.TrimSpace(docRoot)
+	if docRoot == "" {
+		return
+	}
+	key := normalizeInstallPath(docRoot)
+	if s.seenDocRoot[key] {
+		return
+	}
+	if len(s.docRoots) >= maxApacheDocRootsTracked {
+		return
+	}
+	s.seenDocRoot[key] = true
+	s.docRoots = append(s.docRoots, docRoot)
+}
+
+func (s *apacheScanState) handleErrorDocument(r *Report, configPath, args string, fromHtaccess bool) {
+	s.initMaps()
+	parts := splitApacheArgs(args)
+	if len(parts) < 2 {
+		return
+	}
+	code := parts[0]
+	target := unquoteApache(parts[1])
+	key := code + "\x00" + normalizeInstallPath(configPath) + "\x00" + strings.ToLower(target)
+	if s.seenErrorDocKey[key] {
+		return
+	}
+	s.seenErrorDocKey[key] = true
+	s.errorDocuments++
+	typ := "apache_errordocument"
+	if fromHtaccess {
+		typ = "apache_htaccess_errordocument"
+	}
+	r.AddEvidence(Evidence{
+		Type:     typ,
+		Name:     "ErrorDocument " + code,
+		Source:   "Apache HTTP Server configuration (static text)",
+		Location: configPath,
+		Detail:   fmt.Sprintf("status=%s; target=%s; php_backed_not_proven; merge_not_fully_simulated", code, summarizeApacheArgs(target)),
+		Interpretation: "APACHE_ERRORDOCUMENT_OBSERVED_NOT_PROOF_OF_MOD_PHP_LIFECYCLE_EXPLOITABILITY",
+	})
+}
+
+func (s *apacheScanState) handleSSIOptions(r *Report, configPath, args string, fromHtaccess bool) {
+	low := strings.ToLower(args)
+	if !strings.Contains(low, "includes") {
+		return
+	}
+	s.initMaps()
+	key := normalizeInstallPath(configPath) + "\x00" + "options:" + strings.ToLower(strings.TrimSpace(args))
+	if s.seenSSIKey[key] {
+		return
+	}
+	s.seenSSIKey[key] = true
+	s.ssiHints++
+	typ := "apache_ssi_includes"
+	if fromHtaccess {
+		typ = "apache_htaccess_ssi"
+	}
+	r.AddEvidence(Evidence{
+		Type:     typ,
+		Name:     "Options",
+		Source:   "Apache HTTP Server configuration (static text)",
+		Location: configPath,
+		Detail:   "options=" + summarizeApacheArgs(args) + "; IncludesNOEXEC_still_permits_PHP_SSI_includes_per_advisory",
+		Interpretation: "APACHE_SSI_OPTIONS_OBSERVED_NOT_PROOF_OF_VIRTUAL_OR_SSI_ABORT_EXPLOITABILITY",
+	})
+}
+
+func (s *apacheScanState) handleSSIFilter(r *Report, configPath, dir, args string, fromHtaccess bool) {
+	low := strings.ToLower(args)
+	if !strings.Contains(low, "includes") && !strings.Contains(low, "ssi") {
+		return
+	}
+	s.initMaps()
+	key := normalizeInstallPath(configPath) + "\x00" + dir + ":" + strings.ToLower(strings.TrimSpace(args))
+	if s.seenSSIKey[key] {
+		return
+	}
+	s.seenSSIKey[key] = true
+	s.ssiHints++
+	typ := "apache_ssi_includes"
+	if fromHtaccess {
+		typ = "apache_htaccess_ssi"
+	}
+	r.AddEvidence(Evidence{
+		Type:     typ,
+		Name:     dir,
+		Source:   "Apache HTTP Server configuration (static text)",
+		Location: configPath,
+		Detail:   "filter_args=" + summarizeApacheArgs(args),
+		Interpretation: "APACHE_SSI_FILTER_OBSERVED_NOT_PROOF_OF_EXPLOITABILITY",
+	})
+}
+
+func (s *apacheScanState) scanHtaccessUnderDocRoots(r *Report) {
+	s.initMaps()
+	for _, root := range s.docRoots {
+		if s.htaccessFiles >= maxApacheHtaccessFiles {
+			s.truncated = true
+			return
+		}
+		// Bounded: only DocumentRoot/.htaccess (not recursive tree walk).
+		ht := filepath.Join(root, ".htaccess")
+		fi, err := os.Lstat(ht)
+		if err != nil || !fi.Mode().IsRegular() || fi.Mode()&os.ModeSymlink != 0 {
+			continue
+		}
+		if fi.Size() > maxApacheHtaccessBytes {
+			continue
+		}
+		b, err := ReadRegular(ht, maxApacheHtaccessBytes)
+		if err != nil {
+			continue
+		}
+		s.htaccessFiles++
+		s.parseHtaccess(r, ht, string(b))
+	}
+}
+
+func (s *apacheScanState) parseHtaccess(r *Report, path, content string) {
+	for _, ln := range flattenApacheLines(content) {
+		m := reApacheDirective.FindStringSubmatch(ln)
+		if len(m) != 3 {
+			continue
+		}
+		dir := strings.ToLower(m[1])
+		args := strings.TrimSpace(m[2])
+		switch dir {
+		case "errordocument":
+			s.handleErrorDocument(r, path, args, true)
+		case "options":
+			s.handleSSIOptions(r, path, args, true)
+		case "addoutputfilter", "setoutputfilter", "addoutputfilterbytype":
+			s.handleSSIFilter(r, path, dir, args, true)
+		case "sethandler", "addhandler":
+			s.handlePHPDirective(r, path, dir, args, "", "")
+		}
+	}
 }
 
 func (s *apacheScanState) handleLoadModule(r *Report, configPath, args string) {
