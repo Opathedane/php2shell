@@ -2,11 +2,17 @@
 
 **Latest public release: [v2.8.2](https://github.com/Opathedane/php2shell/releases/tag/v2.8.2)** (WampServer discovery maintenance). Notes: [releases/v2.8.2.md](releases/v2.8.2.md).
 
-This file lists **open** product directions. It is not a commitment calendar. Honesty rules stay fixed: installed ≠ configured ≠ actively serving; config never attests patch posture of the live HTTP SAPI. Path-inferred directory versions remain MEDIUM-confidence inventory leads — not verified binary metadata and not active-runtime proof.
+**In review (unreleased):** [v3.0.0](releases/v3.0.0.md) — Dec 17 2026 thresholds + configuration-aware condition assessment. **Do not tag** until a publish pass.
 
-**Maintenance mode:** after v2.8.2, no additional development is planned without new security intelligence, confirmed defects, or demonstrated user demand.
+This file lists **open** product directions. It is not a commitment calendar. Honesty rules stay fixed: installed ≠ configured ≠ actively serving; config never attests patch posture of the live HTTP SAPI. Path-inferred directory versions remain MEDIUM-confidence inventory leads — not verified binary metadata and not active-runtime proof. Condition findings never claim exploitability or safety.
 
-## Shipped recently
+## Shipped recently / in review
+
+### v3.0.0 (unreleased draft)
+
+- Dec 17 2026 upstream minima including PHP 8.6.1  
+- Condition engine for five critical Dec CVEs; fleet CSV v4; exposure/remediation policy flags  
+- Apache ErrorDocument/SSI/.htaccess depth; JIT/charset/locale; optional `--php-source-root`  
 
 ### v2.8.2
 

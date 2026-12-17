@@ -2,9 +2,9 @@
 
 # Advanced usage — PHP2Shell Assessment
 
-Latest public release: **v2.8.2** (WampServer discovery maintenance; nginx/PHP-FPM discovery from v2.8.0 retained). Confirm `php2shell version`. Coverage contract: [SUPPORTED-COVERAGE.md](SUPPORTED-COVERAGE.md).
+Latest public release: **v2.8.2**. Unreleased tree may report **3.0.0** (Dec 2026 config-aware assessment; [releases/v3.0.0.md](releases/v3.0.0.md) — do not tag until publish). Confirm `php2shell version`. Coverage contract: [SUPPORTED-COVERAGE.md](SUPPORTED-COVERAGE.md).
 
-PHP2Shell does **not** certify that a host is patched or uncompromised. It performs authorized, read-only inventory, evidence-qualified patch review, and offline compromise investigation assist for CVE-2026-109618 / CVE-2026-109619. nginx/FPM configuration correlation never proves the active HTTP-serving runtime or its patch state ([design/nginx-fpm-discovery.md](design/nginx-fpm-discovery.md)).
+PHP2Shell does **not** certify that a host is patched or uncompromised. It performs authorized, read-only inventory, evidence-qualified patch review, optional configuration-condition assessment for Dec 2026 critical CVEs, and offline compromise investigation assist. nginx/FPM/Apache configuration correlation never proves the active HTTP-serving runtime or its patch state ([design/nginx-fpm-discovery.md](design/nginx-fpm-discovery.md)).
 
 ## Download
 
@@ -79,15 +79,31 @@ On Linux and Windows, when a well-known Apache config root is accessible (`/etc/
 | Configured for an app | `apache_vhost_config` / `apache_php_handler_config` / remote backend rows |
 | Actively serving HTTP | **Never** inferred from Apache config alone |
 
-#### Apache coverage limits (v2.4.0)
+### Configuration conditions, exposure, and source (v3.0.0+)
 
-- Does **not** fully simulate Apache merge order, `IfModule`/`IfDefine`, `<Directory>` precedence, or `.htaccess`  
-- `Include` / `IncludeOptional` followed at most **one** level deep and only under the same allowlisted config root (no `..`, no off-root traversal)  
-- Does **not** inventory nginx, LiteSpeed, or **Apache Tomcat** / Catalina (Tomcat is a Java Servlet container and is **not** PHP evidence)  
-- Does **not** open remote FPM ports or follow DocumentRoot trees for `.php` files (use `--webroot`)  
-- Comprehensive multi-SAPI architecture (full effective-vhost resolution, pool↔socket binding attestation) is a **follow-up release** candidate — see release notes  
+```bash
+./php2shell-linux-amd64 scan \
+  --exposure external \
+  --remediation-policy auto \
+  --php-source-root /var/www/app \
+  --output-dir "$HOME/.php2shell/reports"
+```
 
-#### IIS coverage limits (v2.4.0)
+- `--exposure external|internal|unknown` (default `unknown`): trusted operator input only — **never** inferred from listening ports.
+- `--remediation-policy auto|24h|72h|off` (default `auto`: external→24h, internal→72h, unknown→off/REVIEW): affects remediation priority text and optional due timestamps in HTML/CSV only — **not** exit codes or status-JSON `remediation`.
+- `--php-source-root DIR` (repeatable, max 8): bounded static pattern scan for `virtual(`, charset/`setlocale`/`escapeshell*`, `mail(` arity heuristics. **Off by default.** No PHP execution; vendor/`node_modules` denylist; size/depth/time caps.
+
+Condition finding statuses: `CONDITION_OBSERVED` | `CONDITION_PARTIAL` | `PREREQUISITES_UNRESOLVED` | `NOT_APPLICABLE` | `NOT_ASSESSED` — never `EXPLOITABLE` / `SAFE`.
+
+#### Apache coverage limits
+
+- Does **not** fully simulate Apache merge order, `IfModule`/`IfDefine`, or `<Directory>` precedence  
+- Records `ErrorDocument`, SSI/`Includes`/`IncludesNOEXEC`, output filters, and bounded `.htaccess` under observed DocumentRoots (file count/size/symlink caps)  
+- `Include` / `IncludeOptional` followed a few levels deep (bounded) and only under allowlisted config roots (no `..`, no off-root traversal)  
+- Does **not** inventory LiteSpeed or **Apache Tomcat** / Catalina (Tomcat is a Java Servlet container and is **not** PHP evidence)  
+- Does **not** open remote FPM ports or follow DocumentRoot trees for `.php` files (use `--webroot` / `--php-source-root`)  
+
+#### IIS coverage limits
 
 - **Inheritance is not fully simulated.** Handlers under `<location>` sections are recorded with their `location` path when present, and site `web.config` handlers are read separately. The scanner does **not** apply IIS `lockItem` / `<clear/>` / `<remove/>` merge rules or compute the effective handler for every URL. Overrides may therefore appear as multiple configured handlers rather than a single resolved mapping.
 - **Nested apps and vdirs** are inventoried from `applicationHost.config` physical paths. Only the top-level `web.config` in each distinct physical path is examined (bounded; no recursive tree walk). Child folders’ `web.config` files are not followed unless that folder is itself a mapped physical path.

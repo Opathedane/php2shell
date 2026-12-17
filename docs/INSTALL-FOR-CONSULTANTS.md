@@ -156,6 +156,6 @@ Exit codes: `0` pair written, `1` fatal, `2` pair written but incomplete.
 
 Verify downloads with `SHA256SUMS` from a trusted release. Checksums do not replace code signing.
 
-## Official PHP2Shell patch assessment (21 October 2026)
+## Official PHP2Shell patch assessment (17 December 2026)
 
-Upstream minima: **8.5.12 / 8.4.27 / 8.3.36 / 8.2.35**. Vendor backports need separate verification. Operator-reported runtime flags are available; they are not automatic attestation. See [official patch guidance](OFFICIAL-PHP2SHELL-PATCH-GUIDANCE.md).
+Upstream minima: **8.6.1 / 8.5.14 / 8.4.29 / 8.3.38 / 8.2.37**. Vendor backports need separate verification. Operator-reported runtime flags are available; they are not automatic attestation. Optional `--exposure` / `--remediation-policy` / `--php-source-root` affect condition reporting only. See [official patch guidance](OFFICIAL-PHP2SHELL-PATCH-GUIDANCE.md).
