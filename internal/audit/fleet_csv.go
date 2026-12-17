@@ -11,16 +11,17 @@ import (
 	"time"
 )
 
-// Fleet CSV schema versions. Writers emit v3; rollup/parsers accept v1–v3.
+// Fleet CSV schema versions. Writers emit v4; rollup/parsers accept v1–v4.
 const (
 	FleetCSVSchemaV1 = "php2shell-fleet-csv/v1"
 	FleetCSVSchemaV2 = "php2shell-fleet-csv/v2"
 	FleetCSVSchemaV3 = "php2shell-fleet-csv/v3"
-	FleetCSVSchema   = FleetCSVSchemaV3
+	FleetCSVSchemaV4 = "php2shell-fleet-csv/v4"
+	FleetCSVSchema   = FleetCSVSchemaV4
 )
 
-// FleetCSVColumns is the stable header for scan CSV output and fleet rollup (v3).
-// v3 appends independent investigation statuses; v1/v2 remain readable by name.
+// FleetCSVColumns is the stable header for scan CSV output and fleet rollup (v4).
+// v4 appends exposure/condition columns; v1–v3 remain readable by name.
 var FleetCSVColumns = []string{
 	"schema_version",
 	"scan_id",
@@ -59,6 +60,12 @@ var FleetCSVColumns = []string{
 	"investigation_coverage",
 	"investigation_window_from_utc",
 	"investigation_window_to_utc",
+	// v4 configuration-condition assessment + operator exposure (supplementary)
+	"operator_exposure",
+	"remediation_policy",
+	"condition_finding_count",
+	"condition_summary",
+	"condition_remediation_due_utc",
 }
 
 // FleetRow is one logical PHP installation (or one host-level placeholder).
@@ -100,6 +107,12 @@ type FleetRow struct {
 	InvestigationCoverage     string
 	InvestigationWindowFrom   string
 	InvestigationWindowTo     string
+	// v4 condition / exposure fields (empty when parsing legacy rows)
+	OperatorExposure            string
+	RemediationPolicy           string
+	ConditionFindingCount       string
+	ConditionSummary            string
+	ConditionRemediationDueUTC  string
 }
 
 // ScanIDForReport returns a stable, non-secret identifier for one scan result.
@@ -155,6 +168,11 @@ func BuildFleetRows(r *Report) []FleetRow {
 		InvestigationCoverage:         r.InvestigationCoverage,
 		InvestigationWindowFrom:       invFrom,
 		InvestigationWindowTo:         invTo,
+		OperatorExposure:              normalizeExposure(r.OperatorExposure),
+		RemediationPolicy:             normalizeRemediationPolicy(r.RemediationPolicy),
+		ConditionFindingCount:         fmt.Sprintf("%d", len(r.ConditionFindings)),
+		ConditionSummary:              fleetConditionSummary(r),
+		ConditionRemediationDueUTC:    fleetConditionDue(r),
 	}
 
 	groups := GroupInstallations(r)
@@ -589,11 +607,47 @@ func (row FleetRow) csvFields() []string {
 		row.InvestigationCoverage,
 		row.InvestigationWindowFrom,
 		row.InvestigationWindowTo,
+		row.OperatorExposure,
+		row.RemediationPolicy,
+		row.ConditionFindingCount,
+		row.ConditionSummary,
+		row.ConditionRemediationDueUTC,
 	}
 	for i := range vals {
 		vals[i] = SpreadsheetSafe(vals[i])
 	}
 	return vals
+}
+
+func fleetConditionSummary(r *Report) string {
+	if r == nil || len(r.ConditionFindings) == 0 {
+		return ""
+	}
+	parts := make([]string, 0, len(r.ConditionFindings))
+	for _, f := range r.ConditionFindings {
+		parts = append(parts, f.CVE+":"+f.Status)
+	}
+	s := strings.Join(parts, ";")
+	if len(s) > 500 {
+		return s[:497] + "..."
+	}
+	return s
+}
+
+func fleetConditionDue(r *Report) string {
+	if r == nil {
+		return ""
+	}
+	earliest := ""
+	for _, f := range r.ConditionFindings {
+		if f.RemediationDueUTC == "" {
+			continue
+		}
+		if earliest == "" || f.RemediationDueUTC < earliest {
+			earliest = f.RemediationDueUTC
+		}
+	}
+	return earliest
 }
 
 // EncodeFleetCSV writes UTF-8 CSV (with BOM for Excel) for consultant fleet use.
@@ -660,8 +714,8 @@ func ParseFleetCSV(data []byte) ([]FleetRow, error) {
 		if schema == "" {
 			return nil, fmt.Errorf("row %d: empty schema_version", line+2)
 		}
-		if schema != FleetCSVSchemaV1 && schema != FleetCSVSchemaV2 && schema != FleetCSVSchemaV3 {
-			return nil, fmt.Errorf("row %d: unsupported schema_version %q (supported: %s, %s, %s)", line+2, schema, FleetCSVSchemaV1, FleetCSVSchemaV2, FleetCSVSchemaV3)
+		if schema != FleetCSVSchemaV1 && schema != FleetCSVSchemaV2 && schema != FleetCSVSchemaV3 && schema != FleetCSVSchemaV4 {
+			return nil, fmt.Errorf("row %d: unsupported schema_version %q (supported: %s, %s, %s, %s)", line+2, schema, FleetCSVSchemaV1, FleetCSVSchemaV2, FleetCSVSchemaV3, FleetCSVSchemaV4)
 		}
 		rows = append(rows, FleetRow{
 			SchemaVersion:                 schema,
@@ -699,6 +753,11 @@ func ParseFleetCSV(data []byte) ([]FleetRow, error) {
 			InvestigationCoverage:         get("investigation_coverage"),
 			InvestigationWindowFrom:       get("investigation_window_from_utc"),
 			InvestigationWindowTo:         get("investigation_window_to_utc"),
+			OperatorExposure:              get("operator_exposure"),
+			RemediationPolicy:             get("remediation_policy"),
+			ConditionFindingCount:         get("condition_finding_count"),
+			ConditionSummary:              get("condition_summary"),
+			ConditionRemediationDueUTC:    get("condition_remediation_due_utc"),
 		})
 	}
 	return rows, nil
