@@ -2,7 +2,7 @@
 
 # Advanced usage — PHP2Shell Assessment
 
-Latest public release: **v2.8.2**. Unreleased tree may report **3.0.0** (Dec 2026 config-aware assessment; [releases/v3.0.0.md](releases/v3.0.0.md) — do not tag until publish). Confirm `php2shell version`. Coverage contract: [SUPPORTED-COVERAGE.md](SUPPORTED-COVERAGE.md).
+Latest public release: **v3.0.0** (Dec 2026 config-aware assessment; [releases/v3.0.0.md](releases/v3.0.0.md)). Confirm `php2shell version`. Coverage contract: [SUPPORTED-COVERAGE.md](SUPPORTED-COVERAGE.md).
 
 PHP2Shell does **not** certify that a host is patched or uncompromised. It performs authorized, read-only inventory, evidence-qualified patch review, optional configuration-condition assessment for Dec 2026 critical CVEs, and offline compromise investigation assist. nginx/FPM/Apache configuration correlation never proves the active HTTP-serving runtime or its patch state ([design/nginx-fpm-discovery.md](design/nginx-fpm-discovery.md)).
 

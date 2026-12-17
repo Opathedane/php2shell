@@ -1,6 +1,6 @@
 # Supported platforms and scan coverage
 
-**Latest public release: [v2.8.2](https://github.com/Opathedane/php2shell/releases/tag/v2.8.2).** Unreleased **v3.0.0** draft: [releases/v3.0.0.md](releases/v3.0.0.md) (do not tag until publish pass).
+**Latest public release: [v3.0.0](https://github.com/Opathedane/php2shell/releases/tag/v3.0.0).** Notes: [releases/v3.0.0.md](releases/v3.0.0.md).
 
 This page is the short coverage contract. Details and flags: [ADVANCED-USAGE.md](ADVANCED-USAGE.md). Report reading: [UNDERSTANDING-REPORTS.md](UNDERSTANDING-REPORTS.md).
 

@@ -4,7 +4,7 @@ This guide is for IT administrators reading an HTML report or CSV fleet row for 
 
 PHP2Shell assesses **observed PHP inventory** against official upstream advisories. A successful scan is **not** proof that the HTTP-serving runtime is patched or that the host is uncompromised.
 
-**Latest public release: [v2.8.2](https://github.com/Opathedane/php2shell/releases/tag/v2.8.2).** Unreleased tree may report tool version **3.0.0** (Dec 2026 config-aware assessment) — see [releases/v3.0.0.md](releases/v3.0.0.md) (do not tag until publish pass).  
+**Latest public release: [v3.0.0](https://github.com/Opathedane/php2shell/releases/tag/v3.0.0).** Notes: [releases/v3.0.0.md](releases/v3.0.0.md).  
 **Primary version comparison:** Dec 17 2026 minima — PHP **8.6.1 / 8.5.14 / 8.4.29 / 8.3.38 / 8.2.37**  
 **Preserved Oct CVEs:** CVE-2026-109618, CVE-2026-109619 (thresholds superseded for comparison)  
 **Dec 2026 critical condition CVEs:** CVE-2026-151113, CVE-2026-150630, CVE-2026-151070, CVE-2026-128988, CVE-2026-150691  

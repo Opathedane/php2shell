@@ -1,12 +1,12 @@
 # PHP2Shell release notes
 
-**Latest public release: [v2.8.2](https://github.com/Opathedane/php2shell/releases/tag/v2.8.2)** (27 October 2026).
+**Latest public release: [v3.0.0](https://github.com/Opathedane/php2shell/releases/tag/v3.0.0)** (17 December 2026).
 
 Version-specific GitHub Release bodies live under [`docs/releases/`](releases/). The publish workflow uses **only** the matching `docs/releases/vX.Y.Z.md` file — never this index.
 
 | Version | Notes |
 | --- | --- |
-| [v3.0.0](releases/v3.0.0.md) | In review — Dec 17 2026 minima + configuration-condition assessment (not tagged) |
+| [v3.0.0](releases/v3.0.0.md) | Dec 17 2026 minima + configuration-condition assessment; fleet CSV v4 |
 | [v2.8.2](releases/v2.8.2.md) | WampServer discovery maintenance (`phpX.Y.Z` path inference, bounded Apache/php.ini roots, verified vs inferred reporting; no threshold/telemetry/schema changes) |
 | [v2.8.1](releases/v2.8.1.md) | Focused security-detection maintenance (ReliaQuest + Unit 42; conservative confidence; research dates ≠ release date; no discovery/threshold changes) |
 | [v2.8.0](releases/v2.8.0.md) | Bounded nginx/PHP-FPM config discovery (config ≠ verified runtime/patch; no new CTI/IOC; thresholds unchanged) |
