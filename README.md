@@ -4,6 +4,8 @@
 [![License](https://img.shields.io/github/license/Opathedane/php2shell)](LICENSE)
 [![CI](https://github.com/Opathedane/php2shell/actions/workflows/ci.yml/badge.svg)](https://github.com/Opathedane/php2shell/actions/workflows/ci.yml)
 
+> **Update — 17 December 2026:** **[v3.0.0](https://github.com/Opathedane/php2shell/releases/tag/v3.0.0) is out.** The scanner now assesses the **17 Dec 2026** PHP security releases (minima **8.2.37 / 8.3.38 / 8.4.29 / 8.5.14 / 8.6.1**), adds configuration-condition review for five critical CVEs, and writes fleet CSV **v4**. Download the new binaries from [Releases](https://github.com/Opathedane/php2shell/releases/latest) and confirm `php2shell version` prints `3.0.0`. Notes: [docs/releases/v3.0.0.md](docs/releases/v3.0.0.md).
+
 **Defensive PHP inventory and patch-review for Windows, Linux, and macOS.**
 
 PHP2Shell is a **read-only**, offline-friendly scanner that discovers PHP installations (and related web-server configuration), compares **observed** versions to the **December 2026** upstream security fixes (preserving October 2026 CVE IDs), optionally assesses configuration conditions for selected critical advisories, and writes a local **HTML + CSV** report pair plus a small **status JSON** for automation.
